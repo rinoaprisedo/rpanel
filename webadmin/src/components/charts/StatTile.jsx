@@ -36,10 +36,13 @@ export function Delta({ delta }) {
   return <span className={cn('inline-flex items-center gap-0.5 text-xs font-medium', tone)}><Icon size={12} strokeWidth={2.4} />{delta.text}</span>
 }
 
-export default function StatTile({ label, value, unit, sub, delta, deltaNote, meter, warnAt = 75, critAt = 90, trend, trendMax, className }) {
+export default function StatTile({ label, value, unit, sub, delta, deltaNote, meter, warnAt = 75, critAt = 90, trend, trendMax, action, className }) {
   return (
     <div className={cn('flex min-w-0 flex-col rounded-lg border border-surface-border bg-surface-card p-4', className)}>
-      <p className="text-xs font-medium text-text-secondary">{label}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-xs font-medium text-text-secondary">{label}</p>
+        {action}
+      </div>
       <p className="mt-1.5 flex items-baseline gap-1 text-[26px] font-semibold leading-none text-text-primary">
         {value}{unit && <span className="text-sm font-medium text-text-tertiary">{unit}</span>}
       </p>

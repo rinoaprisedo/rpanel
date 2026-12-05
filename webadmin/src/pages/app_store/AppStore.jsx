@@ -3,11 +3,12 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import * as Icons from 'lucide-react'
-import { Search, Download, Trash2, Lock, LoaderCircle, AlertTriangle, Store, ArrowRight, Plus, ShieldCheck, Play, Square, RotateCw, ArrowUpCircle } from 'lucide-react'
+import { Search, Download, Trash2, Lock, LoaderCircle, AlertTriangle, Store, ArrowRight, Plus, ShieldCheck, Play, Square, RotateCw, RefreshCw, ArrowUpCircle } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import Modal from '../../components/ui/Modal'
 import Select from '../../components/ui/Select'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import EmptyState from '../../components/ui/EmptyState'
 import Skeleton from '../../components/ui/Skeleton'
 import { cn } from '../../utils/cn'
@@ -111,11 +112,12 @@ function AppCard({ app, onInstall, onRemove, onControl, onUpdate, onOpenDatabase
             <Button className="h-8 px-3 text-xs" disabled={pending} onClick={() => onInstall(app)}><Download size={13} />{app.state === 'failed' ? 'Retry' : 'Install'}</Button>
           ) : (
             <>
-              {app.has_service && !app.multi && !app.required && (
+              {app.has_service && !app.multi && (!app.required || app.controllable) && (
                 app.running ? (
                   <>
-                    <Button variant="ghost" className="h-8 w-8 !px-0" title="Restart" disabled={pending} onClick={() => onControl(app, 'restart')}><RotateCw size={14} /></Button>
-                    <Button variant="ghost" className="h-8 w-8 !px-0" title="Stop" disabled={pending} onClick={() => onControl(app, 'stop')}><Square size={14} /></Button>
+                    {app.controllable && <Button variant="ghost" className="h-8 w-8 !px-0" title="Reload configuration (no downtime)" aria-label={`Reload ${app.name}`} disabled={pending} onClick={() => onControl(app, 'reload')}><RefreshCw size={14} /></Button>}
+                    <Button variant="ghost" className="h-8 w-8 !px-0" title="Restart" aria-label={`Restart ${app.name}`} disabled={pending} onClick={() => onControl(app, 'restart')}><RotateCw size={14} /></Button>
+                    <Button variant="ghost" className="h-8 w-8 !px-0" title="Stop" aria-label={`Stop ${app.name}`} disabled={pending} onClick={() => onControl(app, 'stop')}><Square size={14} /></Button>
                   </>
                 ) : (
                   <Button variant="secondary" className="h-8 px-2.5 text-xs" disabled={pending} onClick={() => onControl(app, 'start')}><Play size={13} />Start</Button>
@@ -251,6 +253,7 @@ function AppStore() {
   const [status, setStatus] = useState('all')
   const [category, setCategory] = useState('All')
   const [removing, setRemoving] = useState(null)
+  const [confirmCtl, setConfirmCtl] = useState(null) // { app, action } for stop/restart of the web server
   const [installing, setInstalling] = useState(null)
   const [updating, setUpdating] = useState(null)
   const prev = useRef({})
@@ -286,7 +289,7 @@ function AppStore() {
   })
   const control = useMutation({
     mutationFn: ({ app, action, version }) => api.controlApp(app.id, action, version),
-    onSuccess: (_, { app, action, version }) => { toast.success(`${app.name}${version ? ` ${version}` : ''} ${{ start: 'started', stop: 'stopped', restart: 'restarted' }[action]}`); refresh() },
+    onSuccess: (_, { app, action, version }) => { toast.success(`${app.name}${version ? ` ${version}` : ''} ${{ start: 'started', stop: 'stopped', restart: 'restarted', reload: 'reloaded' }[action]}`); refresh() },
     onError: (e) => { toast.error(errMsg(e)); refresh() },
   })
   const update = useMutation({
@@ -371,13 +374,23 @@ function AppStore() {
       ) : (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((a) => (
-            <AppCard key={a.id} app={a} pending={install.isPending || remove.isPending || control.isPending || update.isPending} onInstall={setInstalling} onUpdate={setUpdating} onRemove={setRemoving} onControl={(app, action, version) => control.mutate({ app, action, version })} onOpenDatabases={() => navigate('/databases')} />
+            <AppCard key={a.id} app={a} pending={install.isPending || remove.isPending || control.isPending || update.isPending} onInstall={setInstalling} onUpdate={setUpdating} onRemove={setRemoving} onControl={(app, action, version) => (app.controllable && (action === 'stop' || action === 'restart') ? setConfirmCtl({ app, action }) : control.mutate({ app, action, version }))} onOpenDatabases={() => navigate('/databases')} />
           ))}
         </div>
       )}
 
       <InstallDialog app={installing} loading={install.isPending} onClose={() => setInstalling(null)} onConfirm={(app, version) => install.mutate({ app, version })} />
       <UpdateDialog app={updating} loading={update.isPending} onClose={() => setUpdating(null)} onConfirm={(app) => update.mutate({ app })} />
+      <ConfirmDialog
+        open={!!confirmCtl}
+        onClose={() => setConfirmCtl(null)}
+        loading={control.isPending}
+        title={`${confirmCtl?.action === 'stop' ? 'Stop' : 'Restart'} ${confirmCtl?.app.name}`}
+        message={confirmCtl?.action === 'stop'
+          ? 'All websites stop answering and this panel becomes unreachable until Nginx is started again from the server shell (systemctl start nginx).'
+          : 'Websites and this panel are briefly unreachable while Nginx restarts. The configuration is tested first. Use Reload to apply config changes without any downtime.'}
+        onConfirm={() => control.mutate({ app: confirmCtl.app, action: confirmCtl.action }, { onSettled: () => setConfirmCtl(null) })}
+      />
       <RemoveDialog app={removing} loading={remove.isPending} onClose={() => setRemoving(null)} onConfirm={(app, version) => remove.mutate({ app, version })} />
     </div>
   )

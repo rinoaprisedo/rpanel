@@ -25,13 +25,14 @@ type call struct {
 }
 
 type fakeRunner struct {
-	mu        sync.Mutex
-	calls     []call
-	installed map[string]string // package -> Version field
-	active    map[string]bool
-	failApt   bool
-	policy    map[string]string // package -> Candidate field
-	origins   map[string]string // package -> extra apt-cache policy lines (repository URLs)
+	failNginxTest bool
+	mu            sync.Mutex
+	calls         []call
+	installed     map[string]string // package -> Version field
+	active        map[string]bool
+	failApt       bool
+	policy        map[string]string // package -> Candidate field
+	origins       map[string]string // package -> extra apt-cache policy lines (repository URLs)
 }
 
 func (f *fakeRunner) Run(_ context.Context, _ time.Duration, name string, args ...string) (system.Result, error) {
@@ -56,6 +57,8 @@ func (f *fakeRunner) Run(_ context.Context, _ time.Duration, name string, args .
 			c = "(none)"
 		}
 		return system.Result{Stdout: args[1] + ":\n  Installed: (none)\n  Candidate: " + c + "\n" + f.origins[args[1]]}, nil
+	case name == "nginx" && len(args) == 1 && args[0] == "-t" && f.failNginxTest:
+		return system.Result{Stderr: "nginx: [emerg] unknown directive"}, errors.New("exit 1")
 	case name == "apt-get" && f.failApt && len(args) > 0 && args[0] == "install":
 		return system.Result{Stderr: "E: broken\nE: held packages"}, errors.New("exit 100")
 	}
@@ -572,7 +575,6 @@ func TestControlRefusals(t *testing.T) {
 		id, ver, action string
 		want            error
 	}{
-		{"nginx", "", "stop", ErrBadState},         // the panel is served through it
 		{"postgresql", "", "restart", ErrBadState}, // the panel's own database
 		{"redis", "", "stop", ErrBadState},
 		{"git", "", "start", ErrBadInput},       // no daemon
@@ -580,7 +582,7 @@ func TestControlRefusals(t *testing.T) {
 		{"php", "", "start", ErrBadInput},       // version required
 		{"php", "8.1", "start", ErrBadState},    // that version is not installed
 		{"nope", "", "start", ErrNotFound},
-		{"nginx", "", "reload; rm", ErrBadInput}, // only start/stop/restart
+		{"nginx", "", "reload; rm", ErrBadInput}, // only start/stop/restart/reload
 	}
 	for _, c := range cases {
 		if _, err := s.Control(ctx, c.id, c.ver, c.action); !errors.Is(err, c.want) {
@@ -594,5 +596,34 @@ func TestControlRefusals(t *testing.T) {
 		if c.name == "systemctl" && c.args[0] != "start" && c.args[0] != "is-active" {
 			t.Errorf("refused request reached systemctl: %+v", c)
 		}
+	}
+}
+
+func TestControlNginx(t *testing.T) {
+	f := &fakeRunner{installed: map[string]string{"nginx": "1.24.0"}}
+	s := newSvc(f, "8.3")
+	ctx := context.Background()
+	for _, action := range []string{"start", "stop", "restart", "reload"} {
+		if _, err := s.Control(ctx, "nginx", "", action); err != nil {
+			t.Fatalf("%s: %v", action, err)
+		}
+		if !f.saw("systemctl", action, "nginx") {
+			t.Errorf("systemctl %s nginx not run", action)
+		}
+	}
+	if !f.saw("nginx", "-t", "") {
+		t.Error("the config must be tested before a reload or restart")
+	}
+
+	// a broken config must never reach systemctl
+	f2 := &fakeRunner{installed: map[string]string{"nginx": "1.24.0"}, failNginxTest: true}
+	s2 := newSvc(f2, "8.3")
+	for _, action := range []string{"reload", "restart"} {
+		if _, err := s2.Control(ctx, "nginx", "", action); !errors.Is(err, ErrBadState) {
+			t.Errorf("%s with a broken config = %v, want ErrBadState", action, err)
+		}
+	}
+	if f2.saw("systemctl", "reload", "nginx") || f2.saw("systemctl", "restart", "nginx") {
+		t.Error("systemctl ran despite a failed config test")
 	}
 }

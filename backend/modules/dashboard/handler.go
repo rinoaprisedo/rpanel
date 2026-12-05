@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"rpanel/backend/config"
+	"rpanel/backend/modules/activity_logs"
 	"rpanel/backend/system"
 	"rpanel/backend/utils"
 
@@ -19,6 +20,7 @@ type Handler struct {
 	collector *Collector
 	analyzer  *Analyzer
 	probes    *Probes
+	swap      *SwapService
 }
 
 // NewHandler starts the background sampler and update checker (stopped when ctx is cancelled).
@@ -29,7 +31,7 @@ func NewHandler(ctx context.Context, db *gorm.DB, cfg *config.Config) *Handler {
 	c.LoadHistory(historyPath)
 	c.Start(ctx)
 	c.PersistHistory(ctx, historyPath)
-	h := &Handler{collector: c}
+	h := &Handler{collector: c, swap: NewSwapService(system.Default)}
 	h.probes = NewProbes(system.Default, db, "", nil)
 	h.analyzer = NewAnalyzer(cfg.NginxLogDir, h.probes.Domains)
 	h.probes.analyzer = h.analyzer
@@ -121,4 +123,43 @@ func (h *Handler) Processes(c *gin.Context) {
 		n = 10
 	}
 	utils.Success(c, 200, "ok", TopProcesses(c.Request.Context(), by, n))
+}
+
+// Swap godoc
+// @Summary		Swap of this machine: devices, the panel-managed swap file, swappiness and the largest size that fits
+// @Tags			dashboard
+// @Security		SessionCookie
+// @Router			/dashboard/swap [get]
+func (h *Handler) Swap(c *gin.Context) {
+	utils.Success(c, 200, "ok", h.swap.Info())
+}
+
+type swapReq struct {
+	SizeMB     *int `json:"size_mb" binding:"required"`
+	Swappiness *int `json:"swappiness"`
+}
+
+// SetSwap godoc
+// @Summary		Resize (or remove with size_mb 0) the panel-managed swap file and optionally set vm.swappiness
+// @Tags			dashboard
+// @Security		SessionCookie
+// @Router			/dashboard/swap [put]
+func (h *Handler) SetSwap(c *gin.Context) {
+	var req swapReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.Error(c, 400, "size_mb is required")
+		return
+	}
+	info, err := h.swap.Apply(c.Request.Context(), *req.SizeMB, req.Swappiness)
+	switch {
+	case errors.Is(err, ErrSwapInput):
+		utils.Error(c, 400, err.Error())
+	case errors.Is(err, ErrSwapState):
+		utils.Error(c, 409, err.Error())
+	case err != nil:
+		utils.Error(c, 422, err.Error())
+	default:
+		activity_logs.Audit(c, activity_logs.ActionUpdate, MenuServer, "swap", gin.H{"size_mb": *req.SizeMB, "swappiness": req.Swappiness})
+		utils.Success(c, 200, "ok", info)
+	}
 }

@@ -30,6 +30,7 @@ var allowed = map[string]bool{
 	"apt-get": true, "apt-cache": true, "dpkg": true, "crontab": true,
 	"mysql": true, "mysqldump": true, "psql": true, "pg_dump": true, "pg_restore": true,
 	"docker": true, "zip": true, "unzip": true, "tar": true,
+	"swapon": true, "swapoff": true, "mkswap": true, "fallocate": true, "sysctl": true, "dd": true,
 	"chmod": true, "runuser": true, "chown": true, "ln": true, "id": true,
 }
 

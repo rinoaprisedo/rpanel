@@ -41,17 +41,18 @@ type VersionItem struct {
 
 // Item is the API representation of an App plus its live status on this host.
 type Item struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Category    string `json:"category"`
-	Description string `json:"description"`
-	Icon        string `json:"icon"`
-	Color       string `json:"color"`
-	Required    bool   `json:"required"`
-	Installed   bool   `json:"installed"`
-	Running     bool   `json:"running"`
-	HasService  bool   `json:"has_service"`
-	Version     string `json:"version"`
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	Category     string `json:"category"`
+	Description  string `json:"description"`
+	Icon         string `json:"icon"`
+	Color        string `json:"color"`
+	Required     bool   `json:"required"`
+	Controllable bool   `json:"controllable"`
+	Installed    bool   `json:"installed"`
+	Running      bool   `json:"running"`
+	HasService   bool   `json:"has_service"`
+	Version      string `json:"version"`
 	// Candidate is the version apt will install; only set for unversioned apps that are not installed.
 	Candidate string `json:"candidate,omitempty"`
 	// Updatable apps can be upgraded in place; Latest is set when apt offers a newer build than the installed one.
@@ -138,7 +139,7 @@ func (s *Service) List(ctx context.Context) []Item {
 	for _, a := range Catalog {
 		it := Item{
 			ID: a.ID, Name: a.Name, Category: a.Category, Description: a.Description,
-			Icon: a.Icon, Color: a.Color, Required: a.Required, State: StateIdle,
+			Icon: a.Icon, Color: a.Color, Required: a.Required, Controllable: a.Controllable, State: StateIdle,
 			Packages: append([]string{}, a.Packages...), Multi: a.Multi,
 		}
 		s.fill(ctx, &a, &it)
@@ -449,10 +450,11 @@ func tail(s string, n int) string {
 	return strings.Join(l, "\n")
 }
 
-// Control starts, stops or restarts the systemd unit of an installed app.
-// Stopping the services RPanel itself runs on is refused.
+// Control starts, stops, restarts or reloads the systemd unit of an installed app.
+// Stopping the services RPanel itself runs on is refused, except for the web server (Controllable).
+// Nginx gets its configuration tested before a reload or restart, so a broken config never takes the sites down.
 func (s *Service) Control(ctx context.Context, id, label, action string) (*App, error) {
-	if action != "start" && action != "stop" && action != "restart" {
+	if action != "start" && action != "stop" && action != "restart" && action != "reload" {
 		return nil, fmt.Errorf("%w: action", ErrBadInput)
 	}
 	a, err := s.validate(id, label, true)
@@ -472,7 +474,7 @@ func (s *Service) Control(ctx context.Context, id, label, action string) (*App, 
 	if !s.isInstalled(a, label) {
 		return nil, fmt.Errorf("%w: %s is not installed", ErrBadState, a.Name)
 	}
-	if a.Required && action != "start" {
+	if a.Required && !a.Controllable && action != "start" && action != "reload" {
 		return nil, fmt.Errorf("%w: %s is required by RPanel and cannot be %s from here", ErrBadState, a.Name, map[string]string{"stop": "stopped", "restart": "restarted"}[action])
 	}
 	s.mu.Lock()
@@ -480,6 +482,11 @@ func (s *Service) Control(ctx context.Context, id, label, action string) (*App, 
 	s.mu.Unlock()
 	if busy && (j.state == StateInstalling || j.state == StateRemoving) {
 		return nil, fmt.Errorf("%w: %s is busy", ErrBadState, a.Name)
+	}
+	if a.ID == "nginx" && (action == "reload" || action == "restart") {
+		if res, err := s.run.Run(ctx, time.Minute, "nginx", "-t"); err != nil {
+			return nil, fmt.Errorf("%w: nginx config test failed, %s not done: %s", ErrBadState, action, tail(res.Stderr+res.Stdout, 6))
+		}
 	}
 	if res, err := s.run.Run(ctx, time.Minute, "systemctl", action, unit); err != nil {
 		return nil, fmt.Errorf("cannot %s %s: %s", action, unit, tail(res.Stderr, 4))

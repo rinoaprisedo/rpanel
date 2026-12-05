@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Lock, CircleCheck, CircleX, LockOpen, Activity, Network } from 'lucide-react'
+import { Lock, CircleCheck, CircleX, LockOpen, Activity, Network, Settings2 } from 'lucide-react'
 import Skeleton from '../../components/ui/Skeleton'
 import Badge from '../../components/ui/Badge'
 import StatTile, { Meter } from '../../components/charts/StatTile'
@@ -20,6 +20,7 @@ import { cn } from '../../utils/cn'
 import { getOverview, getHistory, getHistoryRange, getProcesses, getInsights } from '../../api/dashboard'
 import { getActivityLogs } from '../../api/activityLogs'
 import { formatBytes, formatUptime } from '../../utils/format'
+import SwapDialog from './SwapDialog'
 import { Section, Panel, RangeBar, rangeLabel, Facts, HISTORY_RANGES } from './parts'
 
 const POLL = 3000
@@ -47,7 +48,8 @@ function ErrorTile({ errors }) {
 
 function MonitorServer() {
   const navigate = useNavigate()
-  const { canView } = usePermission()
+  const { canView, canEdit } = usePermission()
+  const [swapOpen, setSwapOpen] = useState(false)
   const [range, setRange] = useState('1h')
   const [sortBy, setSortBy] = useState('cpu')
 
@@ -114,7 +116,7 @@ function MonitorServer() {
         <ErrorTile errors={insights?.errors} />
         <StatTile label="Network" value={`${formatBytes(o.net_rx_bps)}/s`} sub={`↑ ${formatBytes(o.net_tx_bps)}/s · total ↓ ${formatBytes(o.net_rx_total)} ↑ ${formatBytes(o.net_tx_total)}`} trend={live.map((p) => p.net_rx)} />
         <StatTile label="Disk I/O" value={`${formatBytes(o.disk_read_bps)}/s`} sub={`read · write ${formatBytes(o.disk_write_bps)}/s`} trend={live.map((p) => (p.disk_read || 0) + (p.disk_write || 0))} />
-        <StatTile label="Swap" value={o.swap_total ? ((o.swap_used / o.swap_total) * 100).toFixed(0) : '—'} unit={o.swap_total ? '%' : ''} meter={o.swap_total ? (o.swap_used / o.swap_total) * 100 : undefined} warnAt={30} critAt={60} sub={o.swap_total ? `${formatBytes(o.swap_used)} of ${formatBytes(o.swap_total)}` : 'No swap configured'} />
+        <StatTile label="Swap" action={canEdit('monitor-server') && <button onClick={() => setSwapOpen(true)} title="Configure swap" aria-label="Configure swap" className="-mr-1 -mt-1 flex h-6 w-6 items-center justify-center rounded-md text-text-tertiary transition-colors hover:bg-surface-hover hover:text-text-primary"><Settings2 size={14} /></button>} value={o.swap_total ? ((o.swap_used / o.swap_total) * 100).toFixed(0) : '—'} unit={o.swap_total ? '%' : ''} meter={o.swap_total ? (o.swap_used / o.swap_total) * 100 : undefined} warnAt={30} critAt={60} sub={o.swap_total ? `${formatBytes(o.swap_used)} of ${formatBytes(o.swap_total)}` : 'No swap configured'} />
         <StatTile label="Connections" value={(tcp.established ?? 0).toLocaleString()} sub={`established · ${(tcp.listen ?? 0).toLocaleString()} listening · ${(tcp.time_wait ?? 0).toLocaleString()} waiting`} />
       </div>
 
@@ -338,6 +340,7 @@ function MonitorServer() {
           )}
         </Panel>
       </div>
+      <SwapDialog open={swapOpen} onClose={() => setSwapOpen(false)} />
     </div>
   )
 }
