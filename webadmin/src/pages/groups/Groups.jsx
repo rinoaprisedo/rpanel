@@ -186,7 +186,7 @@ function Groups() {
                 <div className="flex items-start gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${c}22`, color: c }}><Folders size={17} /></span>
                   <button onClick={() => setOpen({ ...open, [g.uuid]: !expanded })} className="min-w-0 flex-1 text-left" aria-expanded={expanded}>
-                    <h3 className="flex items-center gap-2 text-[28px] font-semibold leading-tight text-text-primary"><span className="min-w-0 break-words">{g.name}</span><ChevronDown size={22} className={cn('shrink-0 text-text-tertiary transition-transform', !expanded && '-rotate-90')} /></h3>
+                    <h3 className="flex items-center gap-2 text-[19px] font-semibold leading-tight text-text-primary"><span className="min-w-0 break-words">{g.name}</span><ChevronDown size={18} className={cn('shrink-0 text-text-tertiary transition-transform', !expanded && '-rotate-90')} /></h3>
                     <p className="truncate text-xs text-text-secondary">{sites.length} website{sites.length === 1 ? '' : 's'} · {ctrs.length} container{ctrs.length === 1 ? '' : 's'} · {dirs.length} folder{dirs.length === 1 ? '' : 's'}{g.note ? ` · ${g.note}` : ''}</p>
                   </button>
                   <div className="flex gap-0.5">
