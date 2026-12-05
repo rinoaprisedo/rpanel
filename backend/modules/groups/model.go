@@ -6,6 +6,7 @@ const (
 	KindWebsite   = "website"
 	KindContainer = "container"
 	KindFolder    = "folder"
+	KindCron      = "cron"
 )
 
 // Group is a named collection of websites and containers, so everything that belongs to one project can be seen together.
@@ -18,8 +19,8 @@ type Group struct {
 
 func (Group) TableName() string { return "site_groups" }
 
-// Member puts one website (Ref = website uuid), container (Ref = container name) or
-// file manager folder (Ref = absolute path) in a group.
+// Member puts one website (Ref = website uuid), container (Ref = container name),
+// file manager folder (Ref = absolute path) or cron job (Ref = job uuid) in a group.
 // An item belongs to at most one group.
 type Member struct {
 	ID      uint64 `gorm:"primaryKey;autoIncrement" json:"-"`

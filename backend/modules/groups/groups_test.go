@@ -72,6 +72,12 @@ func TestAssignMovesAndClears(t *testing.T) {
 		t.Fatalf("folder membership: %+v", v)
 	}
 	must(s.Assign(KindFolder, "/www/wwwroot/app", ""))
+	must(s.Assign(KindCron, "job-1", b.UUID.String()))
+	v, _ = s.List()
+	if len(v[1].Crons) != 1 || v[1].Crons[0] != "job-1" {
+		t.Fatalf("cron membership: %+v", v)
+	}
+	must(s.Assign(KindCron, "job-1", ""))
 	must(s.Assign(KindContainer, "db", ""))
 	if err := s.Assign("volume", "x", ""); !errors.Is(err, ErrBadInput) {
 		t.Errorf("unknown kind = %v", err)

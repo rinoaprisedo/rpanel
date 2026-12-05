@@ -4,7 +4,7 @@ import { getGroups } from '../../api/groups'
 
 export const DEFAULT_COLOR = '#de0202'
 
-// Groups plus a lookup from a website (uuid) or container (name) to its group. Missing view permission just means no groups.
+// Groups plus a lookup from a website (uuid), container (name), folder (path) or cron job (uuid) to its group. Missing view permission just means no groups.
 export default function useGroups() {
   const { data, isLoading } = useQuery({ queryKey: ['groups'], queryFn: getGroups, retry: false, staleTime: 30000 })
   const groups = useMemo(() => data?.data || [], [data])
@@ -14,6 +14,7 @@ export default function useGroups() {
       g.websites.forEach((r) => { m[`website:${r}`] = g })
       g.containers.forEach((r) => { m[`container:${r}`] = g })
       ;(g.folders || []).forEach((r) => { m[`folder:${r}`] = g })
+      ;(g.crons || []).forEach((r) => { m[`cron:${r}`] = g })
     })
     return m
   }, [groups])

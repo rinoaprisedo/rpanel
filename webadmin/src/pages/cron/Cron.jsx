@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Plus, Play, Pencil, Trash2, History, Terminal, Globe, Clock, CircleCheck, CircleX, PauseCircle, Timer } from 'lucide-react'
+import { Plus, Play, Pencil, Trash2, History, Terminal, Globe, Clock, CircleCheck, CircleX, PauseCircle, Timer, Folders } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
@@ -11,6 +11,9 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import Skeleton from '../../components/ui/Skeleton'
 import EmptyState from '../../components/ui/EmptyState'
 import usePermission from '../../hooks/usePermission'
+import useGroups from '../groups/useGroups'
+import GroupBadge from '../groups/GroupBadge'
+import AssignGroup from '../groups/AssignGroup'
 import { cn } from '../../utils/cn'
 import { describeSchedule, ago } from '../../utils/cron'
 import * as api from '../../api/cron'
@@ -50,6 +53,8 @@ function Cron() {
   const { canCreate, canEdit, canDelete } = usePermission()
   const { data, isLoading } = useQuery({ queryKey: ['cron-jobs'], queryFn: api.getJobs, refetchInterval: 10000 })
   const jobs = data?.data || []
+  const { groupOf } = useGroups()
+  const [assign, setAssign] = useState(null) // { kind, ref, label } while the group dialog is open
   const [form, setForm] = useState(null)
   const [del, setDel] = useState(null)
   const [hist, setHist] = useState(null)
@@ -110,7 +115,7 @@ function Cron() {
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">{j.type === 'url' ? <Globe size={17} /> : <Terminal size={17} />}</span>
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-text-primary">{j.name}</h3>
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-text-primary"><span className="truncate">{j.name}</span><GroupBadge group={groupOf('cron', j.uuid)} /></h3>
                     <p className="truncate text-xs text-text-secondary">{describeSchedule(j.schedule)} · <span className="font-mono">{j.schedule}</span></p>
                   </div>
                 </div>
@@ -127,6 +132,7 @@ function Cron() {
                 <div className="flex gap-0.5">
                   {canEdit('cron') && <Button variant="ghost" className="h-8 px-2" title="Run now" disabled={run.isPending} onClick={() => run.mutate(j)}><Play size={14} /></Button>}
                   <Button variant="ghost" className="h-8 px-2" title="History" onClick={() => { setOpenRun(null); setHist(j) }}><History size={14} /></Button>
+                  {canEdit('groups') && <Button variant="ghost" className="h-8 px-2" title="Group" aria-label={`Group of ${j.name}`} onClick={() => setAssign({ kind: 'cron', ref: j.uuid, label: j.name })}><Folders size={14} /></Button>}
                   {canEdit('cron') && <Button variant="ghost" className="h-8 px-2" title="Edit" onClick={() => setForm({ ...emptyForm, ...j })}><Pencil size={14} /></Button>}
                   {canDelete('cron') && <Button variant="ghost" className="h-8 px-2" title="Delete" onClick={() => setDel(j)}><Trash2 size={14} className="text-danger" /></Button>}
                 </div>
@@ -192,6 +198,8 @@ function Cron() {
           {!histQ.isLoading && !(histQ.data?.data || []).length && <p className="p-6 text-center text-sm text-text-secondary">No runs yet</p>}
         </div>
       </Modal>
+
+      <AssignGroup target={assign} onClose={() => setAssign(null)} />
 
       <ConfirmDialog open={!!del} onClose={() => setDel(null)} loading={remove.isPending} title={`Delete ${del?.name}`}
         message="The job, its cron file, script and run history are removed." onConfirm={() => remove.mutate(del)} />

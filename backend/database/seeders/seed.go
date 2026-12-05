@@ -185,6 +185,7 @@ func seedMenus(db *gorm.DB) []uint64 {
 		}
 	}
 	moveGroupsMenu(db)
+	placeGroupsAfterTraffic(db)
 	return menuIDs
 }
 
@@ -203,6 +204,25 @@ func moveGroupsMenu(db *gorm.DB) {
 		var last int
 		db.Model(&menus.Menu{}).Where("menu_section_id = ?", dash.ID).Select("COALESCE(MAX(`order`), 0)").Scan(&last)
 		db.Model(&groups).Updates(map[string]any{"menu_section_id": dash.ID, "order": last + 1})
+	}
+	db.Create(&settings.Setting{Key: key, Value: "true", Type: settings.TypeBoolean})
+}
+
+// placeGroupsAfterTraffic puts Groups right below Monitor Traffic. Older installs gave the two the same
+// order (or Groups came first), so the sidebar showed them in no fixed sequence. Runs once, so a later
+// reorder on the Menus page is respected.
+func placeGroupsAfterTraffic(db *gorm.DB) {
+	const key = "migrated_groups_after_traffic"
+	var done int64
+	db.Model(&settings.Setting{}).Where("key = ?", key).Count(&done)
+	if done > 0 {
+		return
+	}
+	var traffic, groups menus.Menu
+	if db.Where("path = ?", "monitor-traffic").First(&traffic).Error == nil && db.Where("path = ?", "groups").First(&groups).Error == nil {
+		db.Model(&menus.Menu{}).Where("menu_section_id = ? AND `order` > ? AND id <> ?", traffic.MenuSectionID, traffic.Order, groups.ID).
+			Update("order", gorm.Expr("`order` + 1"))
+		db.Model(&groups).Updates(map[string]any{"menu_section_id": traffic.MenuSectionID, "order": traffic.Order + 1})
 	}
 	db.Create(&settings.Setting{Key: key, Value: "true", Type: settings.TypeBoolean})
 }

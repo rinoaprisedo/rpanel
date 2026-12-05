@@ -28,6 +28,7 @@ type View struct {
 	Websites   []string `json:"websites"`   // website uuids
 	Containers []string `json:"containers"` // container names
 	Folders    []string `json:"folders"`    // absolute folder paths
+	Crons      []string `json:"crons"`      // cron job uuids
 }
 
 type Service struct{ db *gorm.DB }
@@ -69,7 +70,7 @@ func (s *Service) List() ([]View, error) {
 	out := make([]View, len(gs))
 	idx := map[uint64]int{}
 	for i, g := range gs {
-		out[i] = View{Group: g, Websites: []string{}, Containers: []string{}, Folders: []string{}}
+		out[i] = View{Group: g, Websites: []string{}, Containers: []string{}, Folders: []string{}, Crons: []string{}}
 		idx[g.ID] = i
 	}
 	for _, m := range ms {
@@ -82,6 +83,8 @@ func (s *Service) List() ([]View, error) {
 			out[i].Websites = append(out[i].Websites, m.Ref)
 		case KindFolder:
 			out[i].Folders = append(out[i].Folders, m.Ref)
+		case KindCron:
+			out[i].Crons = append(out[i].Crons, m.Ref)
 		default:
 			out[i].Containers = append(out[i].Containers, m.Ref)
 		}
@@ -154,7 +157,7 @@ func (s *Service) Delete(uuid string, actor *uint64) (*Group, error) {
 // Assign moves an item into a group; an empty groupUUID takes it out of its group.
 func (s *Service) Assign(kind, ref, groupUUID string) error {
 	ref = strings.TrimSpace(ref)
-	if kind != KindWebsite && kind != KindContainer && kind != KindFolder {
+	if kind != KindWebsite && kind != KindContainer && kind != KindFolder && kind != KindCron {
 		return fmt.Errorf("%w: unknown item", ErrBadInput)
 	}
 	if kind == KindFolder {
