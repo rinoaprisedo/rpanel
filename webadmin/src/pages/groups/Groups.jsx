@@ -158,9 +158,12 @@ function Groups() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search groups, sites, containers…" aria-label="Search" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-9 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
             {q && <button onClick={() => setQ('')} aria-label="Clear" className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"><X size={14} /></button>}
           </div>
-          <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort groups" className="h-[38px] rounded-md border-[1.5px] border-surface-border bg-field px-3 text-sm text-text-primary outline-none focus:border-primary">
-            {SORTS.map(([k, label]) => <option key={k} value={k}>Sort: {label}</option>)}
-          </select>
+          <div className="relative shrink-0">
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort groups" className="h-[38px] appearance-none rounded-md border-[1.5px] border-surface-border bg-field pl-3 pr-9 text-sm text-text-primary outline-none focus:border-primary">
+              {SORTS.map(([k, label]) => <option key={k} value={k}>Sort: {label}</option>)}
+            </select>
+            <ChevronDown size={16} strokeWidth={1.7} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
+          </div>
           {canCreate('groups') && <Button onClick={() => setForm(emptyForm)}><Plus size={14} />New group</Button>}
         </div>
       </div>
@@ -183,7 +186,7 @@ function Groups() {
                 <div className="flex items-start gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg" style={{ backgroundColor: `${c}22`, color: c }}><Folders size={17} /></span>
                   <button onClick={() => setOpen({ ...open, [g.uuid]: !expanded })} className="min-w-0 flex-1 text-left" aria-expanded={expanded}>
-                    <h3 className="flex items-center gap-1.5 truncate text-sm font-semibold text-text-primary">{g.name}<ChevronDown size={14} className={cn('shrink-0 text-text-tertiary transition-transform', !expanded && '-rotate-90')} /></h3>
+                    <h3 className="flex items-center gap-2 text-[28px] font-semibold leading-tight text-text-primary"><span className="min-w-0 break-words">{g.name}</span><ChevronDown size={22} className={cn('shrink-0 text-text-tertiary transition-transform', !expanded && '-rotate-90')} /></h3>
                     <p className="truncate text-xs text-text-secondary">{sites.length} website{sites.length === 1 ? '' : 's'} · {ctrs.length} container{ctrs.length === 1 ? '' : 's'} · {dirs.length} folder{dirs.length === 1 ? '' : 's'}{g.note ? ` · ${g.note}` : ''}</p>
                   </button>
                   <div className="flex gap-0.5">
@@ -230,20 +233,20 @@ function Groups() {
                               const certTone = days == null ? 'text-text-tertiary' : days <= 5 ? 'text-danger' : days < 14 ? 'text-warning' : 'text-text-secondary'
                               const busy = c ? pending[c.name] : null
                               return (
-                                <li key={it.key} className="flex items-center gap-2 rounded-md bg-surface-hover/50 py-1 pl-2.5 pr-1.5 text-[13px]">
+                                <li key={it.key} className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-surface-hover/50 py-1 pl-2.5 pr-1.5 text-[13px]">
                                   {it.path ? <FolderOpen size={14} className="shrink-0 text-amber-500" /> : c?.missing ? <span className="h-2 w-2 shrink-0 rounded-full bg-text-tertiary" title="Not found on this server" /> : <Dot running={running} />}
-                                  <span className="min-w-0 flex-1">
+                                  <span className={cn('min-w-0 flex-1', c && !c.missing && 'basis-[calc(100%-1rem)]')}>
                                     <span className={cn('block break-all', c?.missing ? 'text-text-tertiary' : 'text-text-primary')}>{it.name}</span>
                                     {it.path && <span className="block truncate font-mono text-[11px] text-text-tertiary" title={it.path}>{it.path}</span>}
                                     {c && !c.missing && <span className="block break-all font-mono text-[11px] text-text-tertiary">{c.image}</span>}
-                                    {c && !c.missing && portList(c.ports).length > 0 && <span className="block break-all font-mono text-[11px] text-text-secondary" title="Published ports">{portList(c.ports).join(' · ')}</span>}
                                   </span>
+                                  {c && !c.missing && <span className="ml-4 min-w-0 flex-1 break-all font-mono text-[11px] text-text-secondary" title="Published ports">{portList(c.ports).join(' · ') || 'No published ports'}</span>}
                                   {st && (
                                     <span className={cn('inline-flex shrink-0 items-center gap-1 text-xs', st.ssl_enabled ? certTone : 'text-danger')} title={st.ssl_enabled ? 'HTTPS certificate' : 'HTTPS is off'}>
                                       {st.ssl_enabled ? <Lock size={12} /> : <LockOpen size={12} />}{st.ssl_enabled ? (days == null ? 'On' : days < 0 ? 'Expired' : `${days}d`) : 'Off'}
                                     </span>
                                   )}
-                                  <span className="flex shrink-0 items-center">
+                                  <span className="ml-auto flex shrink-0 items-center">
                                     {st && canEdit('websites') && <Act icon={Settings2} label={`Manage ${st.domain}`} onClick={() => navigate('/websites', { state: { manage: st.uuid } })} />}
                                     {c && !c.missing && canEdit('docker') && (
                                       <>
