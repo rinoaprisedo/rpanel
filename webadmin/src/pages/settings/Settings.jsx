@@ -1,6 +1,7 @@
 import { Navigate, useSearchParams } from 'react-router-dom'
 import Tabs from '../../components/ui/Tabs'
 import PanelSsl from './PanelSsl'
+import Timezone from './Timezone'
 import { useEffect, useState, useMemo } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
@@ -14,7 +15,7 @@ import { fileURL } from '../../utils/url'
 import usePageActions from '../../hooks/usePageActions'
 import useSettingsStore from '../../store/settingsStore'
 
-const tabs = ['General', 'Appearance', 'Panel SSL', 'Maintenance']
+const tabs = ['General', 'Appearance', 'Timezone', 'Panel SSL', 'Maintenance']
 
 function Settings() {
   const [params] = useSearchParams()
@@ -149,6 +150,8 @@ function Settings() {
             </div>
           </div>
         )}
+
+        {tab === 'Timezone' && <Timezone />}
 
         {tab === 'Panel SSL' && <PanelSsl />}
 

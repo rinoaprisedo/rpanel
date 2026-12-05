@@ -5,6 +5,7 @@ import (
 
 	"rpanel/backend/modules/activity_logs"
 	"rpanel/backend/storage"
+	"rpanel/backend/system"
 	"rpanel/backend/utils"
 
 	"github.com/gin-gonic/gin"
@@ -15,10 +16,11 @@ import (
 // Handler is the HTTP layer for the settings module.
 type Handler struct {
 	Service *Service
+	tz      *TimezoneService
 }
 
 func NewHandler(db *gorm.DB, rdb *redis.Client, s storage.StorageInterface) *Handler {
-	return &Handler{Service: NewService(NewRepository(db), rdb, s)}
+	return &Handler{Service: NewService(NewRepository(db), rdb, s), tz: NewTimezoneService(system.Default)}
 }
 
 // List godoc

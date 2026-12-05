@@ -31,7 +31,7 @@ var allowed = map[string]bool{
 	"mysql": true, "mysqldump": true, "psql": true, "pg_dump": true, "pg_restore": true,
 	"docker": true, "zip": true, "unzip": true, "tar": true,
 	"swapon": true, "swapoff": true, "mkswap": true, "fallocate": true, "sysctl": true, "dd": true,
-	"chmod": true, "runuser": true, "chown": true, "ln": true, "id": true,
+	"timedatectl": true, "chmod": true, "runuser": true, "chown": true, "ln": true, "id": true,
 }
 
 // Result is the outcome of a command.

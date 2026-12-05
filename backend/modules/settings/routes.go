@@ -7,5 +7,7 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, guard func(menuPath, actio
 	g.GET("/public", h.Public)
 	g.GET("", guard("settings", "view"), h.List)
 	g.PUT("", guard("settings", "edit"), h.BulkUpdate)
+	g.GET("/timezone", guard("settings", "view"), h.Timezone)
+	g.PUT("/timezone", guard("settings", "edit"), h.SetTimezone)
 	g.POST("/upload", guard("settings", "edit"), uploadLimiter, h.Upload)
 }
