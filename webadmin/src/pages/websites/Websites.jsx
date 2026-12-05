@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { Plus, Globe, FolderSearch, Search, X, CircleCheck, CircleX, Lock, TriangleAlert, LayoutGrid, List } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
@@ -26,6 +26,7 @@ const emptyForm = { domain: '', type: 'static', root_dir: '', php_version: '', p
 function Websites() {
   const qc = useQueryClient()
   const navigate = useNavigate()
+  const location = useLocation()
   const { data, isLoading } = useQuery({ queryKey: ['websites'], queryFn: api.getWebsites })
   const { data: envRes } = useQuery({ queryKey: ['websites-env'], queryFn: api.getWebsiteEnv })
   const env = envRes?.data
@@ -45,7 +46,7 @@ function Websites() {
   const [del, setDel] = useState(null)
   const [deleteFiles, setDeleteFiles] = useState(false)
   const [logs, setLogs] = useState(null) // { site, type, text }
-  const [manage, setManage] = useState(null) // { uuid, tab }
+  const [manage, setManage] = useState(() => (location.state?.manage ? { uuid: location.state.manage, tab: 'Config' } : null)) // { uuid, tab }
   const { groups: masterGroups, groupOf } = useGroups()
   const { canEdit } = usePermission()
   const [assign, setAssign] = useState(null) // { kind, ref, label } while the group dialog is open

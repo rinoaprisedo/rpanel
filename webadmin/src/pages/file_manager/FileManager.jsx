@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { ArrowUp, RefreshCw, FolderPlus, FilePlus, Upload, Trash2, Copy, Scissors, ClipboardPaste, Archive, Search, X, TerminalSquare } from 'lucide-react'
+import { ArrowUp, RefreshCw, FolderPlus, FilePlus, Upload, Trash2, Copy, Scissors, ClipboardPaste, Archive, Search, X, TerminalSquare, Folders } from 'lucide-react'
 import { iconFor } from '../../utils/fileIcon'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
@@ -13,6 +13,10 @@ import RowActions from './RowActions'
 import UploadFlow from './UploadFlow'
 import UploadPicker from './UploadPicker'
 import TerminalModal from './TerminalModal'
+import { useLocation } from 'react-router-dom'
+import AssignGroup from '../groups/AssignGroup'
+import GroupBadge from '../groups/GroupBadge'
+import useGroups from '../groups/useGroups'
 import usePermission from '../../hooks/usePermission'
 import useAuthStore from '../../store/authStore'
 import { isImage } from '../../utils/highlight'
@@ -34,10 +38,13 @@ function useDebounced(value, ms) {
 
 function FileManager() {
   const qc = useQueryClient()
-  const { canCreate } = usePermission()
+  const { canCreate, canEdit } = usePermission()
+  const location = useLocation()
+  const { groupOf } = useGroups()
+  const [assign, setAssign] = useState(null) // { kind: 'folder', ref, label } while the group dialog is open
   const userKey = useAuthStore((s) => s.user?.uuid || s.user?.id || 'me')
   const lastKey = `rpanel-fm-path:${userKey}` // reopen where the user left off
-  const [path, setPath] = useState(() => localStorage.getItem(lastKey))
+  const [path, setPath] = useState(() => location.state?.path || localStorage.getItem(lastKey))
   const [upload, setUpload] = useState(null) // { dir, files }
   const [picker, setPicker] = useState(false) // upload popup with the drop zone
   const [shell, setShell] = useState(null) // folder the terminal popup is open in
@@ -168,6 +175,7 @@ function FileManager() {
     const more = [
       { label: 'Copy path', run: () => copyPath(e.path) },
       ...(!e.is_dir && e.name.toLowerCase().endsWith('.zip') ? [{ label: 'Extract here', run: () => run(() => api.extractZip(e.path, dir), 'Extracted') }] : []),
+      ...(e.is_dir && canEdit('groups') ? [{ label: 'Set group', run: () => setAssign({ kind: 'folder', ref: e.path, label: e.path }) }] : []),
       ...(e.is_dir && clip ? [{ label: 'Paste into folder', run: () => run(async () => { await (clip.op === 'copy' ? api.copyPaths : api.movePaths)(clip.paths, e.path); setClip(null) }, 'Done') }] : []),
     ]
     return { main, more }
@@ -184,6 +192,9 @@ function FileManager() {
         <Button variant="secondary" onClick={() => ask('New folder', 'Name', '', (v) => api.mkdir(join(cwd, v)))}><FolderPlus size={14} className="text-amber-500" />Folder</Button>
         <Button variant="secondary" onClick={() => ask('New file', 'Name', '', (v) => api.touch(join(cwd, v)))}><FilePlus size={14} className="text-sky-500" />File</Button>
         <Button variant="secondary" disabled={!cwd} onClick={() => setPicker(true)}><Upload size={14} className="text-success" />Upload</Button>
+        {canEdit('groups') && (
+          <Button variant="secondary" disabled={!cwd} title="Put this folder in a group" onClick={() => setAssign({ kind: 'folder', ref: cwd, label: cwd })}><Folders size={14} className="text-primary" />Group</Button>
+        )}
         {canCreate('terminal') && (
           <Button variant="secondary" disabled={!cwd} title="Open a terminal in this folder" onClick={() => setShell(cwd)}><TerminalSquare size={14} className="text-violet-500" />Terminal</Button>
         )}
@@ -251,6 +262,7 @@ function FileManager() {
                       <button className="flex items-center gap-2 text-left text-text-primary hover:text-primary" onClick={() => openEntry(e)}>
                         {(() => { const k = iconFor(e); return <k.Icon size={16} strokeWidth={1.8} fill={k.fill ? 'currentColor' : 'none'} fillOpacity={k.fill || undefined} className={`shrink-0 ${k.color}`} title={k.label} aria-label={k.label} /> })()}
                         <span>{e.name}{e.is_link && <span className="text-xs text-text-secondary"> →</span>}</span>
+                        {e.is_dir && <GroupBadge group={groupOf('folder', e.path)} />}
                       </button>
                       {searching && <div className="ml-[23px] truncate font-mono text-[11px] text-text-tertiary">in {where}</div>}
                     </td>
@@ -278,6 +290,7 @@ function FileManager() {
       {picker && (
         <UploadPicker dir={cwd} onClose={() => setPicker(false)} onPick={(files) => { setPicker(false); setUpload({ dir: cwd, files }) }} />
       )}
+      <AssignGroup target={assign} onClose={() => setAssign(null)} />
       {shell && <TerminalModal cwd={shell} onClose={() => setShell(null)} />}
 
       {upload && (

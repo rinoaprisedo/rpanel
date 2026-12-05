@@ -5,6 +5,7 @@ import "rpanel/backend/utils"
 const (
 	KindWebsite   = "website"
 	KindContainer = "container"
+	KindFolder    = "folder"
 )
 
 // Group is a named collection of websites and containers, so everything that belongs to one project can be seen together.
@@ -17,13 +18,14 @@ type Group struct {
 
 func (Group) TableName() string { return "site_groups" }
 
-// Member puts one website (Ref = website uuid) or container (Ref = container name) in a group.
+// Member puts one website (Ref = website uuid), container (Ref = container name) or
+// file manager folder (Ref = absolute path) in a group.
 // An item belongs to at most one group.
 type Member struct {
 	ID      uint64 `gorm:"primaryKey;autoIncrement" json:"-"`
 	GroupID uint64 `gorm:"index;not null" json:"-"`
 	Kind    string `gorm:"type:varchar(10);not null;uniqueIndex:idx_group_member" json:"kind"`
-	Ref     string `gorm:"type:varchar(253);not null;uniqueIndex:idx_group_member" json:"ref"`
+	Ref     string `gorm:"type:varchar(500);not null;uniqueIndex:idx_group_member" json:"ref"`
 }
 
 func (Member) TableName() string { return "site_group_members" }

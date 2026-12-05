@@ -31,7 +31,7 @@ export default function AssignGroup({ target, onClose }) {
             <button type="button" key={g.uuid || 'none'} onClick={() => setSel(g.uuid)} aria-pressed={sel === g.uuid} className={cn('flex w-full items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2 text-left text-sm transition-colors', sel === g.uuid ? 'border-primary bg-primary/5' : 'border-surface-border hover:border-surface-border-hover')}>
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: g.uuid ? g.color || DEFAULT_COLOR : 'transparent', border: g.uuid ? 'none' : '1.5px solid var(--color-text-tertiary, #999)' }} />
               <span className="min-w-0 flex-1 truncate font-medium text-text-primary">{g.name}</span>
-              {g.uuid && <span className="text-xs text-text-tertiary">{g.websites.length + g.containers.length} {g.websites.length + g.containers.length === 1 ? 'item' : 'items'}</span>}
+              {g.uuid && <span className="text-xs text-text-tertiary">{(n => `${n} ${n === 1 ? 'item' : 'items'}`)(g.websites.length + g.containers.length + (g.folders?.length || 0))}</span>}
             </button>
           ))}
         </div>

@@ -62,6 +62,16 @@ func TestAssignMovesAndClears(t *testing.T) {
 	if len(v) != 2 || len(v[0].Websites) != 0 || len(v[0].Containers) != 1 || len(v[1].Websites) != 1 {
 		t.Fatalf("unexpected membership: %+v", v)
 	}
+	must(s.Assign(KindFolder, "/www/wwwroot/app/", a.UUID.String())) // cleaned to the same key as without the slash
+	must(s.Assign(KindFolder, "/www/wwwroot/app", b.UUID.String()))
+	if err := s.Assign(KindFolder, "relative/dir", ""); !errors.Is(err, ErrBadInput) {
+		t.Errorf("relative folder = %v", err)
+	}
+	v, _ = s.List()
+	if len(v[0].Folders) != 0 || len(v[1].Folders) != 1 || v[1].Folders[0] != "/www/wwwroot/app" {
+		t.Fatalf("folder membership: %+v", v)
+	}
+	must(s.Assign(KindFolder, "/www/wwwroot/app", ""))
 	must(s.Assign(KindContainer, "db", ""))
 	if err := s.Assign("volume", "x", ""); !errors.Is(err, ErrBadInput) {
 		t.Errorf("unknown kind = %v", err)

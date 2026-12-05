@@ -13,6 +13,7 @@ export default function useGroups() {
     groups.forEach((g) => {
       g.websites.forEach((r) => { m[`website:${r}`] = g })
       g.containers.forEach((r) => { m[`container:${r}`] = g })
+      ;(g.folders || []).forEach((r) => { m[`folder:${r}`] = g })
     })
     return m
   }, [groups])
