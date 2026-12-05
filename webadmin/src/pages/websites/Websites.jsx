@@ -38,7 +38,7 @@ function Websites() {
   const daysBy = useMemo(() => Object.fromEntries((insRes?.data?.sites || []).map((x) => [x.domain, x.days_left])), [insRes])
   const [q, setQ] = useState('')
   const [filter, setFilter] = useState('all')
-  const [view, setViewState] = useState(() => (localStorage.getItem('websites-view') === 'list' ? 'list' : 'grid'))
+  const [view, setViewState] = useState(() => (localStorage.getItem('websites-view') !== 'grid' ? 'list' : 'grid'))
   const setView = (v) => { setViewState(v); localStorage.setItem('websites-view', v) }
 
   const [form, setForm] = useState(null)
@@ -122,17 +122,24 @@ function Websites() {
     return !q.trim() || s.domain.includes(q.trim().toLowerCase())
   })
 
-  // Running first, stopped below under their own heading. Inside a group: production before staging/dev/test,
-  // then by root domain so the sites of one project sit together, then by name.
+  // One section per group (ungrouped last). Inside a group: running before stopped, production before
+  // staging/dev/test, then by root domain so the sites of one project sit together, then by name.
   const groups = useMemo(() => {
     const envRank = (d) => (/^(staging|stage|dev|test|uat|demo)[.-]/.test(d) || /^[^.]+[.-](staging|dev|test)\./.test(d) ? 1 : 0)
     const root = (d) => d.split('.').slice(-2).join('.')
-    const sort = (a, b) => root(a.domain).localeCompare(root(b.domain)) || envRank(a.domain) - envRank(b.domain) || a.domain.localeCompare(b.domain)
-    const up = shown.filter((x) => x.status === 'running').sort(sort)
-    const down = shown.filter((x) => x.status !== 'running').sort(sort)
-    if (!up.length || !down.length) return [{ key: 'all', title: null, sites: up.length ? up : down }]
-    return [{ key: 'running', title: 'Running', sites: up }, { key: 'stopped', title: 'Stopped', sites: down }]
-  }, [shown])
+    const sort = (a, b) => (a.status === 'running' ? 0 : 1) - (b.status === 'running' ? 0 : 1) || root(a.domain).localeCompare(root(b.domain)) || envRank(a.domain) - envRank(b.domain) || a.domain.localeCompare(b.domain)
+    const by = new Map()
+    shown.forEach((s) => {
+      const g = groupOf('website', s.uuid)
+      const key = g?.uuid || '__none'
+      if (!by.has(key)) by.set(key, { key, title: g?.name || 'Ungrouped', color: g?.color, sites: [] })
+      by.get(key).sites.push(s)
+    })
+    const list = [...by.values()].map((g) => ({ ...g, sites: g.sites.sort(sort) }))
+    list.sort((a, b) => (a.key === '__none') - (b.key === '__none') || a.title.localeCompare(b.title))
+    // A single "Ungrouped" section needs no heading.
+    return list.length === 1 && list[0].key === '__none' ? [{ ...list[0], title: null }] : list
+  }, [shown, groupOf])
 
   const Chip = ({ ok, children }) => (
     <span className="inline-flex items-center gap-1.5 text-xs text-text-secondary">
@@ -215,8 +222,8 @@ function Websites() {
           {groups.map((g) => (
             <section key={g.key}>
               {g.title && (
-                <h2 className={cn('mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.08em]', g.key === 'stopped' ? 'text-danger' : 'text-text-secondary')}>
-                  <span className={cn('h-2 w-2 rounded-full', g.key === 'stopped' ? 'bg-danger' : 'bg-success')} />{g.title}
+                <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.08em] text-text-secondary">
+                  <span className="h-2 w-2 rounded-full bg-text-tertiary" style={g.color ? { backgroundColor: g.color } : undefined} />{g.title}
                   <span className="rounded-full bg-surface-hover px-1.5 py-px text-[11px] font-medium normal-case tracking-normal text-text-secondary">{g.sites.length}</span>
                 </h2>
               )}

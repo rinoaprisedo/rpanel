@@ -34,7 +34,7 @@ function Docker() {
   const { data: stRes, isLoading } = useQuery({ queryKey: ['docker-status'], queryFn: api.getDockerStatus })
   const st = stRes?.data
   const ready = st?.installed && st?.running
-  const { groupOf } = useGroups()
+  const { groupOf, sortByGroup } = useGroups()
   const { canEdit } = usePermission()
   const [assign, setAssign] = useState(null)
   const groupCtx = useMemo(() => ({
@@ -127,7 +127,7 @@ function Docker() {
       {tab === 'Containers' && (
         <Table query={containers} search={search} onSearch={setSearch} placeholder="Search container or image…" action={<Button onClick={() => setRunForm(emptyRun)}><Plus size={14} />Run container</Button>}
           head={['Name', 'Image', 'State', 'Ports', '']}
-          rows={match(containers.data?.data, search, (c) => `${c.name} ${c.image} ${c.state} ${c.ports}`).map((c) => [
+          rows={sortByGroup(match(containers.data?.data, search, (c) => `${c.name} ${c.image} ${c.state} ${c.ports}`), 'container', (c) => c.name).map((c) => [
             <span key="n" className="flex flex-col items-start gap-1 font-medium">{c.name}<GroupBadge group={groupCtx.groupOf(c)} /></span>, <span key="i" className="font-mono text-xs">{c.image}</span>,
             <span key="s" title={c.status}>{stateBadge(c.state)}</span>, <span key="p" className="text-xs text-text-secondary">{c.ports}</span>,
             <ContainerActions key="a" c={c} busy={busyOf(c)} act={act} showLogs={showLogs} setConfirm={setConfirm} />,
@@ -312,13 +312,13 @@ function Meter({ label, value, text, tone }) {
 }
 
 function Overview({ overview, containers, stats, refetch, act, busyOf, showLogs, setConfirm }) {
-  const { groupOf } = useGroups()
+  const { groupOf, sortByGroup } = useGroups()
   const [open, setOpen] = useState(true)
   const [filter, setFilter] = useState('all')
   const [q, setQ] = useState('')
   const ov = overview.data?.data
   const statBy = useMemo(() => Object.fromEntries((stats.data?.data || []).map((x) => [x.name, x])), [stats.data])
-  const list = match(containers.data?.data, q, (c) => `${c.name} ${c.image}`).filter((c) => filter === 'all' || (filter === 'running' ? c.state === 'running' : c.state !== 'running'))
+  const list = sortByGroup(match(containers.data?.data, q, (c) => `${c.name} ${c.image}`), 'container', (c) => c.name).filter((c) => filter === 'all' || (filter === 'running' ? c.state === 'running' : c.state !== 'running'))
   const shortImage = (i) => (i.startsWith('sha256:') ? `${i.slice(0, 19)}…` : i)
 
   return (
@@ -378,7 +378,7 @@ function Overview({ overview, containers, stats, refetch, act, busyOf, showLogs,
                   <header className="flex items-start gap-3 border-b border-surface-border p-3.5">
                     <Monitor size={20} className="mt-0.5 shrink-0 text-text-tertiary" />
                     <div className="min-w-0 flex-1">
-                      <p className={cn('truncate text-sm font-semibold', running ? 'text-success' : 'text-text-secondary')} title={c.name}>{c.name}</p>
+                      <p className={cn('break-all text-sm font-semibold', running ? 'text-success' : 'text-text-secondary')}>{c.name}</p>
                       <p className="truncate text-xs text-text-primary" title={c.image}>{shortImage(c.image)}</p>
                       <GroupBadge group={groupOf('container', c.name)} className="mt-0.5" />
                       <p className="truncate text-[11px] text-text-tertiary">Created at: {c.created?.replace(/ \+\d{4} \w+$/, '')}</p>

@@ -100,13 +100,13 @@ func seedMenus(db *gorm.DB) []uint64 {
 			Menus: []menuDef{
 				{Name: "Monitor Server", Icon: "Activity", Path: "monitor-server"},
 				{Name: "Monitor Traffic", Icon: "ChartNoAxesCombined", Path: "monitor-traffic"},
+				{Name: "Groups", Icon: "Folders", Path: "groups"},
 			},
 		},
 		{
 			Section: menus.MenuSection{Name: "Hosting", Icon: "Globe", Order: 2},
 			Menus: []menuDef{
 				{Name: "Websites", Icon: "Globe", Path: "websites"},
-				{Name: "Groups", Icon: "Folders", Path: "groups"},
 				{Name: "Databases", Icon: "Database", Path: "databases"},
 				{Name: "File Manager", Icon: "FolderOpen", Path: "file-manager"},
 				{Name: "Logs", Icon: "ScrollText", Path: "logs"},
@@ -184,7 +184,27 @@ func seedMenus(db *gorm.DB) []uint64 {
 			menuIDs = append(menuIDs, menu.ID)
 		}
 	}
+	moveGroupsMenu(db)
 	return menuIDs
+}
+
+// moveGroupsMenu moves the Groups menu from Hosting to Dashboard on installs that predate the move. It runs
+// once (tracked by a setting) so a later move by hand on the Menus page is respected.
+func moveGroupsMenu(db *gorm.DB) {
+	const key = "migrated_groups_menu"
+	var done int64
+	db.Model(&settings.Setting{}).Where("key = ?", key).Count(&done)
+	if done > 0 {
+		return
+	}
+	var dash menus.MenuSection
+	var groups menus.Menu
+	if db.Where("name = ?", "Dashboard").First(&dash).Error == nil && db.Where("path = ?", "groups").First(&groups).Error == nil && groups.MenuSectionID != dash.ID {
+		var last int
+		db.Model(&menus.Menu{}).Where("menu_section_id = ?", dash.ID).Select("COALESCE(MAX(`order`), 0)").Scan(&last)
+		db.Model(&groups).Updates(map[string]any{"menu_section_id": dash.ID, "order": last + 1})
+	}
+	db.Create(&settings.Setting{Key: key, Value: "true", Type: settings.TypeBoolean})
 }
 
 func seedPermissions(db *gorm.DB, roleID uint64, menuIDs []uint64) {

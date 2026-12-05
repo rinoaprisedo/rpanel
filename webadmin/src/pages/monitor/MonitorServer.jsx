@@ -64,6 +64,8 @@ function MonitorServer() {
   const points = trend.data?.data || []
   const busy = trend.isFetching
   const health = useMemo(() => computeHealth(o, live, insights?.health), [o, live, insights?.health])
+  // Addresses of the physical interfaces; docker bridges and veth pairs are not the server's own address.
+  const ips = useMemo(() => (o?.interfaces || []).filter((i) => i.ip && !/^(docker|br-|veth)/.test(i.name)).map((i) => i.ip), [o])
   const rootDisk = useMemo(() => o?.disks?.find((d) => d.mount === '/') || o?.disks?.[0], [o])
 
   if (!o) return <div className="space-y-4"><Skeleton className="h-24 w-full" /><Skeleton className="h-72 w-full" /></div>
@@ -88,7 +90,7 @@ function MonitorServer() {
           health={health}
           traffic={trafficGauge(o.net_rx_bps)}
           hostname={o.hostname}
-          subtitle={`${o.os} · kernel ${o.kernel} · ${o.arch}`}
+          subtitle={`${ips.length ? `${ips.join(', ')} · ` : ''}${o.os} · kernel ${o.kernel} · ${o.arch}`}
           right={
             <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
               <span className="inline-flex items-center gap-1.5"><Activity size={13} className="text-text-tertiary" />Up {formatUptime(o.uptime)}</span>
@@ -119,7 +121,7 @@ function MonitorServer() {
       {/* ---- system facts ---- */}
       <Panel title="System">
         <Facts items={[
-          ['Hostname', o.hostname], ['Operating system', o.os], ['Kernel', o.kernel], ['Architecture', o.arch],
+          ['Hostname', o.hostname], ips.length ? ['IP address', ips.join(', ')] : null, ['Operating system', o.os], ['Kernel', o.kernel], ['Architecture', o.arch],
           ['Processor', (o.cpu_model || '—').replace(/\(R\)|\(TM\)/g, '')], ['Cores', `${cores}`], ['Processes', (o.processes || 0).toLocaleString()],
           ['Uptime', formatUptime(o.uptime)],
           o.boot_time ? ['Booted', new Date(o.boot_time * 1000).toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })] : null,

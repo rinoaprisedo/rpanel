@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Pencil, Trash2, Globe, Container, X, Folders, ChevronDown, Folder, Square, Play, RotateCw, ScrollText, Settings2, TerminalSquare, FolderOpen, Lock, LockOpen, Loader2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, Globe, Container, X, Folders, ChevronDown, Folder, Square, Play, RotateCw, ScrollText, Settings2, TerminalSquare, FolderOpen, Lock, LockOpen, Loader2, Search } from 'lucide-react'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
 import Modal from '../../components/ui/Modal'
@@ -35,6 +35,8 @@ function Act({ icon: Icon, label, onClick, disabled, danger, spin }) {
   )
 }
 
+// Published ports without the duplicate IPv6 bindings docker lists next to every IPv4 one.
+const portList = (ports) => (ports || '').split(',').map((p) => p.trim()).filter((p) => p && !p.startsWith(':::') && !p.startsWith('[::]'))
 const baseName = (p) => p.replace(/\/+$/, '').split('/').pop() || '/'
 
 function Groups() {
@@ -55,6 +57,25 @@ function Groups() {
   const [logs, setLogs] = useState(null) // { title, text, reload }
   const [rmCtr, setRmCtr] = useState(null)
   const [pending, setPending] = useState({}) // container name -> action in flight
+  const [q, setQ] = useState('')
+
+  // Search looks at everything a row shows. A group whose own name or note matches keeps all its items.
+  const shownGroups = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    const hit = (...parts) => parts.filter(Boolean).join(' ').toLowerCase().includes(needle)
+    return groups.map((g) => {
+      const sites = g.websites.map((r) => siteBy[r]).filter(Boolean)
+      const ctrs = g.containers.map((n) => ctrBy[n] || { name: n, missing: true })
+      const dirs = g.folders || []
+      if (!needle || hit(g.name, g.note)) return { ...g, view: { sites, ctrs, dirs } }
+      const view = {
+        sites: sites.filter((s) => hit(s.domain, s.type, s.status, s.ssl_enabled ? 'https ssl' : 'no https', s.ssl_enabled && daysBy[s.domain] != null ? `${daysBy[s.domain]}d` : '')),
+        ctrs: ctrs.filter((c) => hit(c.name, c.image, c.state, c.status, portList(c.ports).join(' '))),
+        dirs: dirs.filter((d) => hit(d, baseName(d))),
+      }
+      return view.sites.length + view.ctrs.length + view.dirs.length ? { ...g, view } : null
+    }).filter(Boolean)
+  }, [groups, q, siteBy, ctrBy, daysBy])
 
   const refresh = () => qc.invalidateQueries({ queryKey: ['groups'] })
   const m = (fn, ok, after) => ({ mutationFn: fn, onSuccess: () => { toast.success(ok); refresh(); after?.() }, onError: (e) => toast.error(errMsg(e)) })
@@ -91,20 +112,27 @@ function Groups() {
           <h1 className="text-lg font-semibold text-text-primary">Groups</h1>
           <p className="mt-1 text-xs text-text-tertiary">Collect the websites, containers and folders of one project. Assign them from the Websites, Docker and File Manager pages.</p>
         </div>
-        {canCreate('groups') && <Button onClick={() => setForm(emptyForm)}><Plus size={14} />New group</Button>}
+        <div className="flex items-center gap-2">
+          <div className="relative w-64 max-w-full">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search groups, sites, containers…" aria-label="Search" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-9 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
+            {q && <button onClick={() => setQ('')} aria-label="Clear" className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"><X size={14} /></button>}
+          </div>
+          {canCreate('groups') && <Button onClick={() => setForm(emptyForm)}><Plus size={14} />New group</Button>}
+        </div>
       </div>
 
       {isLoading ? <Skeleton className="h-48 w-full" /> : groups.length === 0 ? (
         <div className="rounded-xl border border-dashed border-surface-border-hover bg-surface-card">
           <EmptyState icon={Folders} title="No groups yet" message="Create a group, then put websites and containers in it." />
         </div>
+      ) : shownGroups.length === 0 ? (
+        <p className="rounded-lg border border-surface-border bg-surface-card py-12 text-center text-sm text-text-secondary">Nothing matches your search.</p>
       ) : (
         <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-          {groups.map((g) => {
+          {shownGroups.map((g) => {
             const c = g.color || DEFAULT_COLOR
-            const sites = g.websites.map((r) => siteBy[r]).filter(Boolean)
-            const ctrs = g.containers.map((n) => ctrBy[n] || { name: n, missing: true })
-            const dirs = g.folders || []
+            const { sites, ctrs, dirs } = g.view
             const expanded = open[g.uuid] ?? true
             return (
               <article key={g.uuid} className="relative overflow-hidden rounded-xl border border-surface-border bg-surface-card p-4 pl-5">
@@ -143,9 +171,10 @@ function Groups() {
                                 <li key={it.key} className="flex items-center gap-2 rounded-md bg-surface-hover/50 py-1 pl-2.5 pr-1.5 text-[13px]">
                                   {it.path ? <FolderOpen size={14} className="shrink-0 text-amber-500" /> : c?.missing ? <span className="h-2 w-2 shrink-0 rounded-full bg-text-tertiary" title="Not found on this server" /> : <Dot running={running} />}
                                   <span className="min-w-0 flex-1">
-                                    <span className={cn('block truncate', c?.missing ? 'text-text-tertiary' : 'text-text-primary')} title={it.path || it.name}>{it.name}</span>
+                                    <span className={cn('block break-all', c?.missing ? 'text-text-tertiary' : 'text-text-primary')}>{it.name}</span>
                                     {it.path && <span className="block truncate font-mono text-[11px] text-text-tertiary" title={it.path}>{it.path}</span>}
-                                    {c && !c.missing && <span className="block truncate font-mono text-[11px] text-text-tertiary">{c.image}</span>}
+                                    {c && !c.missing && <span className="block break-all font-mono text-[11px] text-text-tertiary">{c.image}</span>}
+                                    {c && !c.missing && portList(c.ports).length > 0 && <span className="block break-all font-mono text-[11px] text-text-secondary" title="Published ports">{portList(c.ports).join(' · ')}</span>}
                                   </span>
                                   {st && (
                                     <span className={cn('inline-flex shrink-0 items-center gap-1 text-xs', st.ssl_enabled ? certTone : 'text-danger')} title={st.ssl_enabled ? 'HTTPS certificate' : 'HTTPS is off'}>

@@ -17,5 +17,15 @@ export default function useGroups() {
     })
     return m
   }, [groups])
-  return { groups, isLoading, groupOf: (kind, ref) => byItem[`${kind}:${ref}`] || null }
+  const groupOf = (kind, ref) => byItem[`${kind}:${ref}`] || null
+  // Stable sort by group name, ungrouped last; ties keep their incoming order.
+  const sortByGroup = (list, kind, refOf) => {
+    const name = (x) => groupOf(kind, refOf(x))?.name
+    return [...list].sort((a, b) => {
+      const ga = name(a), gb = name(b)
+      if (!ga || !gb) return !!ga === !!gb ? 0 : ga ? -1 : 1
+      return ga.localeCompare(gb)
+    })
+  }
+  return { groups, isLoading, groupOf, sortByGroup }
 }
