@@ -12,8 +12,10 @@ import EmptyState from '../../components/ui/EmptyState'
 import usePermission from '../../hooks/usePermission'
 import { cn } from '../../utils/cn'
 import { getWebsites } from '../../api/websites'
-import { getContainers, containerAction, removeContainer, getContainerLogs } from '../../api/docker'
-import { getInsights } from '../../api/dashboard'
+import { getContainers, getDockerStats, containerAction, removeContainer, getContainerLogs } from '../../api/docker'
+import { getInsights, getOverview, getTraffic } from '../../api/dashboard'
+import { formatBytes } from '../../utils/format'
+import { compact } from '../../components/charts/scale'
 import TerminalModal from '../file_manager/TerminalModal'
 import * as api from '../../api/groups'
 import useGroups, { DEFAULT_COLOR } from './useGroups'
@@ -37,6 +39,25 @@ function Act({ icon: Icon, label, onClick, disabled, danger, spin }) {
 
 // Published ports without the duplicate IPv6 bindings docker lists next to every IPv4 one.
 const portList = (ports) => (ports || '').split(',').map((p) => p.trim()).filter((p) => p && !p.startsWith(':::') && !p.startsWith('[::]'))
+// docker stats prints sizes like "123.4MiB"; sum them as bytes.
+const toBytes = (v) => {
+  const m = /^([\d.]+)\s*([kMGT]?i?B)/i.exec(v || '')
+  if (!m) return 0
+  const p = { b: 0, k: 1, m: 2, g: 3, t: 4 }[m[2][0].toLowerCase()] || 0
+  return parseFloat(m[1]) * (/i/i.test(m[2]) ? 1024 : 1000) ** p
+}
+const SORTS = [['name', 'Name'], ['load', 'Load'], ['traffic', 'Traffic']]
+
+// One thin meter with a label on the left and the value on the right.
+function Mini({ label, value, sub, pct, tone }) {
+  return (
+    <div className="min-w-0 flex-1 rounded-md bg-surface-hover/50 px-2.5 py-2">
+      <div className="flex items-baseline justify-between gap-2 text-[11px]"><span className="font-semibold uppercase tracking-[.06em] text-text-tertiary">{label}</span><span className="truncate font-mono text-xs font-semibold text-text-primary">{value}</span></div>
+      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-border"><div className={cn('h-full rounded-full transition-[width] duration-500', tone)} style={{ width: `${Math.max(pct > 0 ? 3 : 0, Math.min(100, pct))}%` }} /></div>
+      <p className="mt-1 truncate text-[11px] text-text-tertiary">{sub}</p>
+    </div>
+  )
+}
 const baseName = (p) => p.replace(/\/+$/, '').split('/').pop() || '/'
 
 function Groups() {
@@ -50,6 +71,15 @@ function Groups() {
   const daysBy = useMemo(() => Object.fromEntries((insQ.data?.data?.sites || []).map((x) => [x.domain, x.days_left])), [insQ.data])
   const siteBy = useMemo(() => Object.fromEntries((sitesQ.data?.data || []).map((s) => [s.uuid, s])), [sitesQ.data])
   const ctrBy = useMemo(() => Object.fromEntries((ctrQ.data?.data || []).map((c) => [c.name, c])), [ctrQ.data])
+  const ctrRunning = (ctrQ.data?.data || []).some((c) => c.state === 'running')
+  const statsQ = useQuery({ queryKey: ['d-stats'], queryFn: getDockerStats, enabled: ctrRunning, retry: false, refetchInterval: 10000 })
+  const ovQ = useQuery({ queryKey: ['dash-overview'], queryFn: getOverview, retry: false, staleTime: 60000 })
+  const trafficQ = useQuery({ queryKey: ['dash-traffic', '24h', ''], queryFn: () => getTraffic('24h', ''), retry: false, refetchInterval: 60000 })
+  const statBy = useMemo(() => Object.fromEntries((statsQ.data?.data || []).map((x) => [x.name, x])), [statsQ.data])
+  const trafficBy = useMemo(() => Object.fromEntries((trafficQ.data?.data?.sites || []).map((x) => [x.domain, x])), [trafficQ.data])
+  const cores = ovQ.data?.data?.cpu_cores || 1
+  const [sort, setSortState] = useState(() => localStorage.getItem('groups-sort') || 'name')
+  const setSort = (v) => { setSortState(v); localStorage.setItem('groups-sort', v) }
   const [form, setForm] = useState(null)
   const [del, setDel] = useState(null)
   const [open, setOpen] = useState({})
@@ -63,19 +93,29 @@ function Groups() {
   const shownGroups = useMemo(() => {
     const needle = q.trim().toLowerCase()
     const hit = (...parts) => parts.filter(Boolean).join(' ').toLowerCase().includes(needle)
-    return groups.map((g) => {
+    const list = groups.map((g) => {
       const sites = g.websites.map((r) => siteBy[r]).filter(Boolean)
       const ctrs = g.containers.map((n) => ctrBy[n] || { name: n, missing: true })
       const dirs = g.folders || []
-      if (!needle || hit(g.name, g.note)) return { ...g, view: { sites, ctrs, dirs } }
+      // Load and traffic describe the whole group, whatever the search shows.
+      const run = ctrs.filter((c) => c.state === 'running')
+      const cpu = run.reduce((a, c) => a + (statBy[c.name]?.cpu || 0), 0)
+      const mem = run.reduce((a, c) => a + toBytes(statBy[c.name]?.mem_used), 0)
+      const tr = sites.reduce((a, x) => ({ requests: a.requests + (trafficBy[x.domain]?.requests || 0), bytes: a.bytes + (trafficBy[x.domain]?.bytes || 0), errors: a.errors + (trafficBy[x.domain]?.server_err || 0) }), { requests: 0, bytes: 0, errors: 0 })
+      const stats = { cpu, mem, running: run.length, ...tr }
+      if (!needle || hit(g.name, g.note)) return { ...g, stats, view: { sites, ctrs, dirs } }
       const view = {
         sites: sites.filter((s) => hit(s.domain, s.type, s.status, s.ssl_enabled ? 'https ssl' : 'no https', s.ssl_enabled && daysBy[s.domain] != null ? `${daysBy[s.domain]}d` : '')),
         ctrs: ctrs.filter((c) => hit(c.name, c.image, c.state, c.status, portList(c.ports).join(' '))),
         dirs: dirs.filter((d) => hit(d, baseName(d))),
       }
-      return view.sites.length + view.ctrs.length + view.dirs.length ? { ...g, view } : null
+      return view.sites.length + view.ctrs.length + view.dirs.length ? { ...g, stats, view } : null
     }).filter(Boolean)
-  }, [groups, q, siteBy, ctrBy, daysBy])
+    if (sort === 'load') list.sort((a, b) => b.stats.cpu - a.stats.cpu || b.stats.mem - a.stats.mem || a.name.localeCompare(b.name))
+    else if (sort === 'traffic') list.sort((a, b) => b.stats.requests - a.stats.requests || b.stats.bytes - a.stats.bytes || a.name.localeCompare(b.name))
+    return list
+  }, [groups, q, sort, siteBy, ctrBy, daysBy, statBy, trafficBy])
+  const maxReq = Math.max(1, ...shownGroups.map((g) => g.stats.requests))
 
   const refresh = () => qc.invalidateQueries({ queryKey: ['groups'] })
   const m = (fn, ok, after) => ({ mutationFn: fn, onSuccess: () => { toast.success(ok); refresh(); after?.() }, onError: (e) => toast.error(errMsg(e)) })
@@ -118,6 +158,9 @@ function Groups() {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search groups, sites, containers…" aria-label="Search" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-9 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
             {q && <button onClick={() => setQ('')} aria-label="Clear" className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"><X size={14} /></button>}
           </div>
+          <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort groups" className="h-[38px] rounded-md border-[1.5px] border-surface-border bg-field px-3 text-sm text-text-primary outline-none focus:border-primary">
+            {SORTS.map(([k, label]) => <option key={k} value={k}>Sort: {label}</option>)}
+          </select>
           {canCreate('groups') && <Button onClick={() => setForm(emptyForm)}><Plus size={14} />New group</Button>}
         </div>
       </div>
@@ -148,6 +191,25 @@ function Groups() {
                     {canDelete('groups') && <Button variant="ghost" className="h-8 px-2" title="Delete" aria-label={`Delete ${g.name}`} onClick={() => setDel(g)}><Trash2 size={14} className="text-danger" /></Button>}
                   </div>
                 </div>
+
+                {(g.containers.length > 0 || g.websites.length > 0) && (
+                  <div className="mt-3 flex gap-2">
+                    <Mini
+                      label="Load"
+                      value={g.containers.length ? `${g.stats.cpu.toFixed(1)}% CPU` : '—'}
+                      pct={(g.stats.cpu / (cores * 100)) * 100}
+                      tone={g.stats.cpu / cores > 60 ? 'bg-danger' : g.stats.cpu / cores > 30 ? 'bg-warning' : 'bg-success'}
+                      sub={g.containers.length ? `${formatBytes(g.stats.mem)} RAM · ${g.stats.running}/${g.containers.length} running` : 'No containers'}
+                    />
+                    <Mini
+                      label="Traffic 24h"
+                      value={g.websites.length ? `${compact(g.stats.requests)} req` : '—'}
+                      pct={(g.stats.requests / maxReq) * 100}
+                      tone={g.stats.errors > 0 ? 'bg-warning' : 'bg-primary'}
+                      sub={g.websites.length ? `${formatBytes(g.stats.bytes)} sent${g.stats.errors ? ` · ${g.stats.errors} errors` : ''}` : 'No websites'}
+                    />
+                  </div>
+                )}
 
                 {expanded && (
                   <div className="mt-3 space-y-3 border-t border-surface-border pt-3">
