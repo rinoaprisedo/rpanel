@@ -106,6 +106,7 @@ func seedMenus(db *gorm.DB) []uint64 {
 			Section: menus.MenuSection{Name: "Hosting", Icon: "Globe", Order: 2},
 			Menus: []menuDef{
 				{Name: "Websites", Icon: "Globe", Path: "websites"},
+				{Name: "Groups", Icon: "Folders", Path: "groups"},
 				{Name: "Databases", Icon: "Database", Path: "databases"},
 				{Name: "File Manager", Icon: "FolderOpen", Path: "file-manager"},
 				{Name: "Logs", Icon: "ScrollText", Path: "logs"},

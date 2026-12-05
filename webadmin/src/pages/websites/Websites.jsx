@@ -13,6 +13,9 @@ import FolderPicker from './FolderPicker'
 import SiteManager from './SiteManager'
 import SslProgress from './SslProgress'
 import SiteCard, { SiteRow, TYPES } from './SiteCard'
+import AssignGroup from '../groups/AssignGroup'
+import useGroups from '../groups/useGroups'
+import usePermission from '../../hooks/usePermission'
 import { cn } from '../../utils/cn'
 import { getTraffic, getInsights } from '../../api/dashboard'
 import * as api from '../../api/websites'
@@ -43,6 +46,10 @@ function Websites() {
   const [deleteFiles, setDeleteFiles] = useState(false)
   const [logs, setLogs] = useState(null) // { site, type, text }
   const [manage, setManage] = useState(null) // { uuid, tab }
+  const { groups: masterGroups, groupOf } = useGroups()
+  const { canEdit } = usePermission()
+  const [assign, setAssign] = useState(null) // { kind, ref, label } while the group dialog is open
+  const [groupFilter, setGroupFilter] = useState('')
 
   const refresh = () => qc.invalidateQueries({ queryKey: ['websites'] })
   const act = (fn, ok, after) => ({
@@ -103,6 +110,10 @@ function Websites() {
   }
   const attention = sites.filter((s) => s.status === 'running' && ((s.ssl_enabled && daysBy[s.domain] != null && daysBy[s.domain] < 14) || statsBy[s.domain]?.server_err > 0)).length
   const shown = sites.filter((s) => {
+    if (groupFilter) {
+      const g = groupOf('website', s.uuid)
+      if (groupFilter === '__none' ? g : g?.uuid !== groupFilter) return false
+    }
     if (filter === 'running' && s.status !== 'running') return false
     if (filter === 'stopped' && s.status === 'running') return false
     if (filter === 'nohttps' && s.ssl_enabled) return false
@@ -171,6 +182,13 @@ function Websites() {
                 <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn('h-8 rounded-[8px] px-3 text-[13px] font-medium transition-colors', filter === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}>{label}</button>
               ))}
             </div>
+            {masterGroups.length > 0 && (
+              <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Filter by group" className="h-[38px] rounded-md border-[1.5px] border-surface-border bg-field px-3 text-sm text-text-primary outline-none focus:border-primary">
+                <option value="">All groups</option>
+                {masterGroups.map((g) => <option key={g.uuid} value={g.uuid}>{g.name}</option>)}
+                <option value="__none">Ungrouped</option>
+              </select>
+            )}
             <div className="ml-auto inline-flex rounded-md border border-surface-border bg-surface-card p-0.5" role="group" aria-label="View">
               {[['grid', 'Grid view', LayoutGrid], ['list', 'List view', List]].map(([k, label, Icon]) => (
                 <button key={k} onClick={() => setView(k)} aria-pressed={view === k} aria-label={label} title={label} className={cn('flex h-8 w-8 items-center justify-center rounded-[8px] transition-colors', view === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}><Icon size={15} /></button>
@@ -212,6 +230,8 @@ function Websites() {
                       onLogs={() => openLogs(s, 'error')}
                       onDelete={() => { setDeleteFiles(false); setDel(s) }}
                       onFiles={() => navigate('/file-manager')}
+                      group={groupOf('website', s.uuid)}
+                      onGroup={canEdit('groups') ? () => setAssign({ kind: 'website', ref: s.uuid, label: s.domain }) : undefined}
                     />
                   )
                 })}
@@ -273,6 +293,8 @@ function Websites() {
         }}
         onRetry={() => { const t = sslJob; setSslJob(null); if (t) startSsl({ uuid: t.uuid, domain: t.domain }) }}
       />
+
+      <AssignGroup target={assign} onClose={() => setAssign(null)} />
 
       <FolderPicker open={picking} initial={form?.root_dir} onClose={() => setPicking(false)} onSelect={(p) => { setForm((f) => ({ ...f, root_dir: p })); setPicking(false) }} />
 

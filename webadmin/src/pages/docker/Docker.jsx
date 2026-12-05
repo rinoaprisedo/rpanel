@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { createContext, useContext, useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Plus, Play, Square, RotateCw, Trash2, ScrollText, Download, FileCode2, ArrowUpFromLine, ArrowDownToLine, Search, RefreshCw, Loader2, ChevronDown, ChevronUp, Boxes, LayoutList, Layers, Globe, Database, Library, Monitor } from 'lucide-react'
+import { Plus, Play, Square, RotateCw, Trash2, ScrollText, Download, FileCode2, ArrowUpFromLine, ArrowDownToLine, Search, RefreshCw, Loader2, ChevronDown, ChevronUp, Boxes, LayoutList, Layers, Globe, Database, Library, Monitor, Folders } from 'lucide-react'
 import Tabs from '../../components/ui/Tabs'
 import Button from '../../components/ui/Button'
 import Input from '../../components/ui/Input'
@@ -11,9 +11,15 @@ import Modal from '../../components/ui/Modal'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import { cn } from '../../utils/cn'
 import Skeleton from '../../components/ui/Skeleton'
+import AssignGroup from '../groups/AssignGroup'
+import GroupBadge from '../groups/GroupBadge'
+import useGroups from '../groups/useGroups'
+import usePermission from '../../hooks/usePermission'
 import RunForm, { emptyRun } from './RunForm'
 import * as api from '../../api/docker'
 
+// Group lookup and the "set group" action, shared by every place a container is shown.
+const GroupCtx = createContext({ groupOf: () => null, onGroup: null })
 const errMsg = (e) => e.response?.data?.message || 'Operation failed'
 const tabs = ['Overview', 'Containers', 'Images', 'Volumes', 'Compose']
 const ACTION_LABEL = { start: 'Starting…', stop: 'Stopping…', restart: 'Restarting…', remove: 'Removing…' }
@@ -28,6 +34,13 @@ function Docker() {
   const { data: stRes, isLoading } = useQuery({ queryKey: ['docker-status'], queryFn: api.getDockerStatus })
   const st = stRes?.data
   const ready = st?.installed && st?.running
+  const { groupOf } = useGroups()
+  const { canEdit } = usePermission()
+  const [assign, setAssign] = useState(null)
+  const groupCtx = useMemo(() => ({
+    groupOf: (c) => groupOf('container', c.name),
+    onGroup: canEdit('groups') ? (c) => setAssign({ kind: 'container', ref: c.name, label: c.name }) : null,
+  }), [groupOf, canEdit])
 
   const containers = useQuery({ queryKey: ['d-containers'], queryFn: api.getContainers, enabled: !!ready && (tab === 'Containers' || tab === 'Overview'), refetchInterval: (q) => (tab === 'Overview' ? 1000 : 5000), retry: false })
   const overview = useQuery({ queryKey: ['d-overview'], queryFn: api.getDockerOverview, enabled: !!ready && tab === 'Overview', refetchInterval: 20000, retry: false })
@@ -102,6 +115,7 @@ function Docker() {
   const stateBadge = (s) => <Badge variant={s === 'running' ? 'success' : s === 'paused' ? 'warning' : 'neutral'}>{s}</Badge>
 
   return (
+    <GroupCtx.Provider value={groupCtx}>
     <div className="space-y-4">
       <div className="flex items-center justify-between rounded-lg border border-surface-border bg-surface-card px-4 py-3 text-sm text-text-secondary">
         <span>Docker {st.version} · Compose {st.compose ? <span className="text-success">available</span> : <span className="text-danger">missing</span>}</span>
@@ -114,7 +128,7 @@ function Docker() {
         <Table query={containers} search={search} onSearch={setSearch} placeholder="Search container or image…" action={<Button onClick={() => setRunForm(emptyRun)}><Plus size={14} />Run container</Button>}
           head={['Name', 'Image', 'State', 'Ports', '']}
           rows={match(containers.data?.data, search, (c) => `${c.name} ${c.image} ${c.state} ${c.ports}`).map((c) => [
-            <span key="n" className="font-medium">{c.name}</span>, <span key="i" className="font-mono text-xs">{c.image}</span>,
+            <span key="n" className="flex flex-col items-start gap-1 font-medium">{c.name}<GroupBadge group={groupCtx.groupOf(c)} /></span>, <span key="i" className="font-mono text-xs">{c.image}</span>,
             <span key="s" title={c.status}>{stateBadge(c.state)}</span>, <span key="p" className="text-xs text-text-secondary">{c.ports}</span>,
             <ContainerActions key="a" c={c} busy={busyOf(c)} act={act} showLogs={showLogs} setConfirm={setConfirm} />,
           ])} />
@@ -211,11 +225,15 @@ function Docker() {
 
       <ConfirmDialog open={!!confirm} onClose={() => setConfirm(null)} loading={doConfirm.isPending} title={confirm?.title} message={confirm?.message}
         confirmLabel="Confirm" loadingLabel="Working…" onConfirm={() => doConfirm.mutate()} />
+
+      <AssignGroup target={assign} onClose={() => setAssign(null)} />
     </div>
+    </GroupCtx.Provider>
   )
 }
 
 function ContainerActions({ c, busy, act, showLogs, setConfirm }) {
+  const { onGroup } = useContext(GroupCtx)
   const running = c.state === 'running'
   const spin = (a, icon) => (busy === a ? <Loader2 size={14} className="animate-spin" /> : icon)
   return (
@@ -224,6 +242,7 @@ function ContainerActions({ c, busy, act, showLogs, setConfirm }) {
         ? <><Button variant="ghost" title="Stop" aria-label={`Stop ${c.name}`} disabled={!!busy} onClick={() => act.mutate({ id: c.id, action: 'stop' })}>{spin('stop', <Square size={14} />)}</Button>
             <Button variant="ghost" title="Restart" aria-label={`Restart ${c.name}`} disabled={!!busy} onClick={() => act.mutate({ id: c.id, action: 'restart' })}>{spin('restart', <RotateCw size={14} />)}</Button></>
         : <Button variant="ghost" title="Start" aria-label={`Start ${c.name}`} disabled={!!busy} onClick={() => act.mutate({ id: c.id, action: 'start' })}>{spin('start', <Play size={14} />)}</Button>}
+      {onGroup && <Button variant="ghost" title="Set group" aria-label={`Set group of ${c.name}`} onClick={() => onGroup(c)}><Folders size={14} /></Button>}
       <Button variant="ghost" title="Logs" aria-label={`Logs of ${c.name}`} onClick={() => showLogs(c.name, () => api.getContainerLogs(c.id))}><ScrollText size={14} /></Button>
       <Button variant="ghost" title="Remove" aria-label={`Remove ${c.name}`} disabled={!!busy} onClick={() => setConfirm({ cid: c.id, title: `Remove ${c.name}`, message: 'The container is force-removed. Data in anonymous volumes is lost.', run: () => api.removeContainer(c.id) })}>{spin('remove', <Trash2 size={14} className="text-danger" />)}</Button>
     </div>
@@ -293,6 +312,7 @@ function Meter({ label, value, text, tone }) {
 }
 
 function Overview({ overview, containers, stats, refetch, act, busyOf, showLogs, setConfirm }) {
+  const { groupOf } = useGroups()
   const [open, setOpen] = useState(true)
   const [filter, setFilter] = useState('all')
   const [q, setQ] = useState('')
@@ -360,6 +380,7 @@ function Overview({ overview, containers, stats, refetch, act, busyOf, showLogs,
                     <div className="min-w-0 flex-1">
                       <p className={cn('truncate text-sm font-semibold', running ? 'text-success' : 'text-text-secondary')} title={c.name}>{c.name}</p>
                       <p className="truncate text-xs text-text-primary" title={c.image}>{shortImage(c.image)}</p>
+                      <GroupBadge group={groupOf('container', c.name)} className="mt-0.5" />
                       <p className="truncate text-[11px] text-text-tertiary">Created at: {c.created?.replace(/ \+\d{4} \w+$/, '')}</p>
                     </div>
                     <span className={cn('mt-1 h-2 w-2 shrink-0 rounded-full', running ? 'bg-success' : c.state === 'paused' ? 'bg-warning' : 'bg-text-tertiary')} title={c.status} />

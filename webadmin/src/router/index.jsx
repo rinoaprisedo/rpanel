@@ -20,6 +20,7 @@ import AppStore from '../pages/app_store/AppStore'
 import Databases from '../pages/databases/Databases'
 import Docker from '../pages/docker/Docker'
 import Cron from '../pages/cron/Cron'
+import Groups from '../pages/groups/Groups'
 import ApiKeys from '../pages/api_keys/ApiKeys'
 import Firewall from '../pages/firewall/Firewall'
 import Fail2ban from '../pages/fail2ban/Fail2ban'
@@ -199,6 +200,14 @@ function AppRouter() {
           element={
             <ProtectedRoute menuKey="api-keys">
               <ApiKeys />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/groups"
+          element={
+            <ProtectedRoute menuKey="groups">
+              <Groups />
             </ProtectedRoute>
           }
         />

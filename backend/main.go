@@ -24,6 +24,7 @@ import (
 	"rpanel/backend/modules/filemanager"
 	"rpanel/backend/modules/files"
 	"rpanel/backend/modules/firewall"
+	"rpanel/backend/modules/groups"
 	"rpanel/backend/modules/integrations"
 	"rpanel/backend/modules/menus"
 	"rpanel/backend/modules/panelssl"
@@ -44,7 +45,7 @@ import (
 
 // AppVersion is surfaced unauthenticated at GET /api/v1/version for the
 // frontend footer — bump alongside the @version annotation above.
-const AppVersion = "1.5.27"
+const AppVersion = "1.5.28"
 
 func main() {
 	cfg := config.Load()
@@ -222,6 +223,8 @@ func main() {
 	cronHandler := cronjobs.NewHandler(db, cfg)
 	cronHandler.RegisterRoutes(api, guard)
 	cronHandler.SyncOnStart()
+
+	groups.NewHandler(db).RegisterRoutes(api, guard)
 
 	dockerHandler := docker.NewHandler(cfg)
 	dockerHandler.RegisterRoutes(api, guard)

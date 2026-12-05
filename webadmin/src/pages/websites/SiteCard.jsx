@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
-import { CirclePause, ExternalLink, Settings2, Play, Square, ScrollText, Trash2, MoreHorizontal, Lock, LockOpen, FileCode2, Globe, ArrowLeftRight, FolderOpen, Waypoints } from 'lucide-react'
+import { CirclePause, ExternalLink, Settings2, Play, Square, ScrollText, Trash2, MoreHorizontal, Lock, LockOpen, FileCode2, Globe, ArrowLeftRight, FolderOpen, Waypoints, Folders } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import GroupBadge from '../groups/GroupBadge'
 import { compact } from '../../components/charts/scale'
 
 export const TYPES = {
@@ -37,7 +38,7 @@ function Menu({ items, onClose }) {
 }
 
 // One website. The whole card opens the manager; the buttons act without opening it.
-function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles }) {
+function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles, onGroup, group }) {
   const [menu, setMenu] = useState(false)
   const T = TYPES[s.type] || TYPES.static
   const running = s.status === 'running'
@@ -58,6 +59,7 @@ function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, 
           <button onClick={onManage} className="block max-w-full truncate text-left text-[15px] font-semibold text-text-primary hover:text-primary">{s.domain}</button>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-tertiary">
             <span className="inline-flex items-center gap-1"><T.icon size={12} />{T.label}{s.php_version ? ` ${s.php_version}` : ''}</span>
+            <GroupBadge group={group} />
             {s.proxy_rules?.length > 0 && <span className="inline-flex items-center gap-1" title="Reverse proxy rules"><Waypoints size={12} />{s.proxy_rules.length} proxy</span>}
             {!running && <span className="inline-flex items-center gap-1 rounded bg-danger px-1.5 py-px font-semibold uppercase tracking-wide text-white"><CirclePause size={11} />Stopped</span>}
           </div>
@@ -68,6 +70,7 @@ function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, 
             <Menu onClose={() => setMenu(false)} items={[
               { label: 'Manage', icon: Settings2, run: onManage },
               ...(s.type !== 'proxy' ? [{ label: 'Open files', icon: FolderOpen, run: onFiles }] : []),
+              ...(onGroup ? [{ label: 'Set group', icon: Folders, run: onGroup }] : []),
               { label: 'View logs', icon: ScrollText, run: onLogs },
               { label: 'Delete', icon: Trash2, danger: true, run: onDelete },
             ]} />
@@ -100,7 +103,7 @@ function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, 
 }
 
 // Compact one-line version of SiteCard for the list view.
-export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles }) {
+export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles, onGroup, group }) {
   const [menu, setMenu] = useState(false)
   const T = TYPES[s.type] || TYPES.static
   const running = s.status === 'running'
@@ -114,7 +117,7 @@ export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, on
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: `${T.color}22`, color: T.color }} title={T.label}><T.icon size={15} /></span>
       <div className="min-w-0 flex-1">
         <button onClick={onManage} className="block max-w-full truncate text-left text-sm font-semibold text-text-primary hover:text-primary">{s.domain}</button>
-        <p className="truncate font-mono text-[11px] text-text-tertiary" title={target}>{T.label}{s.php_version ? ` ${s.php_version}` : ''} · {target || '—'}</p>
+        <p className="flex items-center gap-1.5 truncate font-mono text-[11px] text-text-tertiary" title={target}><GroupBadge group={group} />{T.label}{s.php_version ? ` ${s.php_version}` : ''} · {target || '—'}</p>
       </div>
       <div className="hidden w-24 shrink-0 md:block"><Stat label="Requests 24h" value={stats ? compact(stats.requests) : '—'} /></div>
       <div className="hidden w-20 shrink-0 md:block"><Stat label="5xx" value={stats?.server_err ? String(stats.server_err) : stats ? '0' : '—'} tone={stats?.server_err ? 'text-danger' : ''} /></div>
@@ -132,6 +135,7 @@ export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, on
           <Menu onClose={() => setMenu(false)} items={[
             { label: 'Manage', icon: Settings2, run: onManage },
             ...(s.type !== 'proxy' ? [{ label: 'Open files', icon: FolderOpen, run: onFiles }] : []),
+            ...(onGroup ? [{ label: 'Set group', icon: Folders, run: onGroup }] : []),
             { label: 'View logs', icon: ScrollText, run: onLogs },
             { label: 'Delete', icon: Trash2, danger: true, run: onDelete },
           ]} />

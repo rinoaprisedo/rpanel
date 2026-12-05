@@ -1,0 +1,45 @@
+import { useEffect, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import toast from 'react-hot-toast'
+import { Link } from 'react-router-dom'
+import Modal from '../../components/ui/Modal'
+import Button from '../../components/ui/Button'
+import { cn } from '../../utils/cn'
+import { assignGroup } from '../../api/groups'
+import useGroups, { DEFAULT_COLOR } from './useGroups'
+
+// Pick the group of one website or container. target: { kind: 'website' | 'container', ref, label }
+export default function AssignGroup({ target, onClose }) {
+  const qc = useQueryClient()
+  const { groups, groupOf } = useGroups()
+  const [sel, setSel] = useState('')
+  useEffect(() => { if (target) setSel(groupOf(target.kind, target.ref)?.uuid || '') }, [target]) // eslint-disable-line react-hooks/exhaustive-deps
+  const save = useMutation({
+    mutationFn: () => assignGroup(target.kind, target.ref, sel),
+    onSuccess: () => { toast.success('Group saved'); qc.invalidateQueries({ queryKey: ['groups'] }); onClose() },
+    onError: (e) => toast.error(e.response?.data?.message || 'Operation failed'),
+  })
+  const opts = [{ uuid: '', name: 'No group', color: '' }, ...groups]
+  return (
+    <Modal open={!!target} onClose={onClose} title={`Group — ${target?.label || ''}`}>
+      <div className="space-y-4">
+        {groups.length === 0 && (
+          <p className="rounded-md bg-surface-hover p-3 text-sm text-text-secondary">No group yet. Create one on the <Link to="/groups" className="font-medium text-primary hover:underline" onClick={onClose}>Groups</Link> page first.</p>
+        )}
+        <div className="max-h-72 space-y-1.5 overflow-auto">
+          {opts.map((g) => (
+            <button type="button" key={g.uuid || 'none'} onClick={() => setSel(g.uuid)} aria-pressed={sel === g.uuid} className={cn('flex w-full items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2 text-left text-sm transition-colors', sel === g.uuid ? 'border-primary bg-primary/5' : 'border-surface-border hover:border-surface-border-hover')}>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: g.uuid ? g.color || DEFAULT_COLOR : 'transparent', border: g.uuid ? 'none' : '1.5px solid var(--color-text-tertiary, #999)' }} />
+              <span className="min-w-0 flex-1 truncate font-medium text-text-primary">{g.name}</span>
+              {g.uuid && <span className="text-xs text-text-tertiary">{g.websites.length + g.containers.length} {g.websites.length + g.containers.length === 1 ? 'item' : 'items'}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
+          <Button onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</Button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
