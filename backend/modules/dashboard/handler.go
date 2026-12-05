@@ -5,6 +5,7 @@ import (
 	"errors"
 	"path/filepath"
 	"strconv"
+	"time"
 
 	"rpanel/backend/config"
 	"rpanel/backend/modules/activity_logs"
@@ -162,4 +163,20 @@ func (h *Handler) SetSwap(c *gin.Context) {
 		activity_logs.Audit(c, activity_logs.ActionUpdate, MenuServer, "swap", gin.H{"size_mb": *req.SizeMB, "swappiness": req.Swappiness})
 		utils.Success(c, 200, "ok", info)
 	}
+}
+
+// Reboot godoc
+// @Summary		Reboot the server (the response is sent first; the machine goes down a few seconds later)
+// @Tags			dashboard
+// @Security		SessionCookie
+// @Router			/dashboard/reboot [post]
+func (h *Handler) Reboot(c *gin.Context) {
+	activity_logs.Audit(c, activity_logs.ActionUpdate, MenuServer, "reboot", nil)
+	go func() {
+		time.Sleep(2 * time.Second)
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		_, _ = system.Default.Run(ctx, 30*time.Second, "systemctl", "reboot")
+	}()
+	utils.Success(c, 200, "Server is restarting", nil)
 }

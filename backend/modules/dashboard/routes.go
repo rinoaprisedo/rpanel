@@ -16,5 +16,6 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup, guard func(menuPath, actio
 	g.GET("/processes", guard(MenuServer, "view"), h.Processes)
 	g.GET("/swap", guard(MenuServer, "view"), h.Swap)
 	g.PUT("/swap", guard(MenuServer, "edit"), h.SetSwap)
+	g.POST("/reboot", guard(MenuServer, "edit"), h.Reboot)
 	g.GET("/traffic", guard(MenuTraffic, "view"), h.Traffic)
 }

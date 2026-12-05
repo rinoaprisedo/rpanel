@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useQuery, keepPreviousData } from '@tanstack/react-query'
+import { useQuery, useMutation, keepPreviousData } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
-import { Lock, CircleCheck, CircleX, LockOpen, Activity, Network, Settings2 } from 'lucide-react'
+import { Lock, CircleCheck, CircleX, LockOpen, Activity, Network, Settings2, Power } from 'lucide-react'
 import Skeleton from '../../components/ui/Skeleton'
 import Badge from '../../components/ui/Badge'
 import StatTile, { Meter } from '../../components/charts/StatTile'
@@ -17,9 +17,11 @@ import HealthGauge from '../dashboard/HealthGauge'
 import { computeHealth, trafficGauge } from '../../utils/health'
 import usePermission from '../../hooks/usePermission'
 import { cn } from '../../utils/cn'
-import { getOverview, getHistory, getHistoryRange, getProcesses, getInsights } from '../../api/dashboard'
+import { getOverview, getHistory, getHistoryRange, getProcesses, getInsights, rebootServer } from '../../api/dashboard'
 import { getActivityLogs } from '../../api/activityLogs'
 import { formatBytes, formatUptime } from '../../utils/format'
+import ConfirmDialog from '../../components/ui/ConfirmDialog'
+import toast from 'react-hot-toast'
 import SwapDialog from './SwapDialog'
 import { Section, Panel, RangeBar, rangeLabel, Facts, HISTORY_RANGES } from './parts'
 
@@ -50,6 +52,12 @@ function MonitorServer() {
   const navigate = useNavigate()
   const { canView, canEdit } = usePermission()
   const [swapOpen, setSwapOpen] = useState(false)
+  const [rebootOpen, setRebootOpen] = useState(false)
+  const reboot = useMutation({
+    mutationFn: rebootServer,
+    onSuccess: () => { setRebootOpen(false); toast.success('Server is restarting. The panel will be back in a minute or two.') },
+    onError: (e) => toast.error(e.response?.data?.message || 'Could not restart the server'),
+  })
   const [range, setRange] = useState('1h')
   const [sortBy, setSortBy] = useState('cpu')
 
@@ -99,6 +107,7 @@ function MonitorServer() {
               {insights.updates?.known && <button onClick={() => navigate('/updates')} className="hover:text-text-primary hover:underline">{insights.updates.total} update{insights.updates.total === 1 ? '' : 's'}</button>}
               {insights.firewall?.known && <span className="inline-flex items-center gap-1">{insights.firewall.active ? <CircleCheck size={13} className="text-success" /> : <CircleX size={13} className="text-danger" />}Firewall {insights.firewall.active ? 'on' : 'off'}</span>}
               <AttentionButton items={insights.insights} />
+              {canEdit('monitor-server') && <button onClick={() => setRebootOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border border-surface-border px-2 py-1 font-medium text-text-secondary transition-colors hover:border-danger hover:text-danger"><Power size={13} />Restart server</button>}
             </div>
           }
         >
@@ -340,6 +349,10 @@ function MonitorServer() {
           )}
         </Panel>
       </div>
+      <ConfirmDialog
+        open={rebootOpen} onClose={() => setRebootOpen(false)} onConfirm={() => reboot.mutate()} loading={reboot.isPending}
+        title="Restart server" message="The whole server will reboot. Every site and service is unavailable until it is back, usually a minute or two." confirmLabel="Restart" loadingLabel="Restarting…"
+      />
       <SwapDialog open={swapOpen} onClose={() => setSwapOpen(false)} />
     </div>
   )
