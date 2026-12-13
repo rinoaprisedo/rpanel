@@ -22,6 +22,7 @@ type Handler struct {
 	analyzer  *Analyzer
 	probes    *Probes
 	swap      *SwapService
+	groupUse  *GroupUsageService
 }
 
 // NewHandler starts the background sampler and update checker (stopped when ctx is cancelled).
@@ -32,7 +33,7 @@ func NewHandler(ctx context.Context, db *gorm.DB, cfg *config.Config) *Handler {
 	c.LoadHistory(historyPath)
 	c.Start(ctx)
 	c.PersistHistory(ctx, historyPath)
-	h := &Handler{collector: c, swap: NewSwapService(system.Default)}
+	h := &Handler{collector: c, swap: NewSwapService(system.Default), groupUse: NewGroupUsageService(db)}
 	h.probes = NewProbes(system.Default, db, "", nil)
 	h.analyzer = NewAnalyzer(cfg.NginxLogDir, h.probes.Domains)
 	h.probes.analyzer = h.analyzer
@@ -124,6 +125,16 @@ func (h *Handler) Processes(c *gin.Context) {
 		n = 10
 	}
 	utils.Success(c, 200, "ok", TopProcesses(c.Request.Context(), by, n))
+}
+
+// GroupUsage godoc
+// @Summary		Live CPU and memory per group, busiest first
+// @Tags			dashboard
+// @Security		SessionCookie
+// @Success		200	{object}	utils.Response
+// @Router			/dashboard/group-usage [get]
+func (h *Handler) GroupUsage(c *gin.Context) {
+	utils.Success(c, 200, "ok", h.groupUse.Usage(c.Request.Context(), h.collector.Overview().CPUCores))
 }
 
 // Swap godoc

@@ -17,7 +17,7 @@ import HealthGauge from '../dashboard/HealthGauge'
 import { computeHealth, trafficGauge } from '../../utils/health'
 import usePermission from '../../hooks/usePermission'
 import { cn } from '../../utils/cn'
-import { getOverview, getHistory, getHistoryRange, getProcesses, getInsights, rebootServer } from '../../api/dashboard'
+import { getOverview, getHistory, getHistoryRange, getProcesses, getGroupUsage, getInsights, rebootServer } from '../../api/dashboard'
 import { getActivityLogs } from '../../api/activityLogs'
 import { formatBytes, formatUptime } from '../../utils/format'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
@@ -48,6 +48,26 @@ function ErrorTile({ errors }) {
   )
 }
 
+// Two live bar charts, CPU and RAM, one bar per group; each sorted on its own value, biggest on top.
+function GroupUsage({ groups }) {
+  if (!groups.length) return <p className="py-8 text-center text-xs text-text-tertiary">No groups yet. Create one in Groups to see its usage here.</p>
+  const rank = (key, fmt, sub) => groups
+    .map((g) => ({ key: g.uuid, label: g.name, value: g[key], text: fmt(g[key]), sub: sub?.(g), color: g.color || undefined }))
+    .sort((a, b) => b.value - a.value)
+  return (
+    <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+      <div className="min-w-0">
+        <p className="mb-2 text-xs font-medium text-text-secondary">CPU</p>
+        <HBars items={rank('cpu', (v) => `${v.toFixed(1)}%`)} />
+      </div>
+      <div className="min-w-0">
+        <p className="mb-2 text-xs font-medium text-text-secondary">RAM</p>
+        <HBars items={rank('mem', (v) => `${v.toFixed(1)}%`, (g) => formatBytes(g.mem_bytes))} />
+      </div>
+    </div>
+  )
+}
+
 function MonitorServer() {
   const navigate = useNavigate()
   const { canView, canEdit } = usePermission()
@@ -66,6 +86,7 @@ function MonitorServer() {
   const { data: ins } = useQuery({ queryKey: ['dash-insights'], queryFn: getInsights, refetchInterval: 30000 })
   const trend = useQuery({ queryKey: ['dash-trend', range], queryFn: () => getHistoryRange(range), refetchInterval: 60000, placeholderData: keepPreviousData })
   const { data: procs } = useQuery({ queryKey: ['dash-procs', sortBy], queryFn: () => getProcesses({ limit: 10, sort: sortBy }), refetchInterval: POLL * 4 })
+  const { data: gu } = useQuery({ queryKey: ['dash-group-usage'], queryFn: getGroupUsage, refetchInterval: POLL, placeholderData: keepPreviousData })
   const { data: acts } = useQuery({ queryKey: ['dash-activity'], queryFn: () => getActivityLogs({ limit: 6 }), enabled: canView('activity-logs'), refetchInterval: 30000 })
 
   const o = ov?.data
@@ -130,6 +151,10 @@ function MonitorServer() {
       </div>
 
       {/* ---- system facts ---- */}
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+      <Panel title="Usage by group" hint="Live, busiest first. Share of the whole server">
+        <GroupUsage groups={gu?.data || []} />
+      </Panel>
       <Panel title="System">
         <Facts items={[
           ['Hostname', o.hostname], ips.length ? ['IP address', ips.join(', ')] : null, ['Operating system', o.os], ['Kernel', o.kernel], ['Architecture', o.arch],
@@ -140,6 +165,7 @@ function MonitorServer() {
           ['Primary IP', (o.interfaces || []).find((i) => i.ip)?.ip || '—'],
         ]} />
       </Panel>
+      </div>
 
       <RangeBar ranges={HISTORY_RANGES} range={range} setRange={setRange} right={`${rangeLabel(range)}${busy ? ' · updating…' : ''}`} />
 
