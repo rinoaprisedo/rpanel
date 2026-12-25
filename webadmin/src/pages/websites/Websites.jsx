@@ -13,6 +13,8 @@ import FolderPicker from './FolderPicker'
 import SiteManager from './SiteManager'
 import SslProgress from './SslProgress'
 import SiteCard, { SiteRow, TYPES } from './SiteCard'
+import BulkBar from './BulkBar'
+import Checkbox from '../../components/ui/Checkbox'
 import AssignGroup from '../groups/AssignGroup'
 import useGroups from '../groups/useGroups'
 import usePermission from '../../hooks/usePermission'
@@ -51,6 +53,7 @@ function Websites() {
   const { canEdit } = usePermission()
   const [assign, setAssign] = useState(null) // { kind, ref, label } while the group dialog is open
   const [groupFilter, setGroupFilter] = useState('')
+  const [selected, setSelected] = useState([]) // uuids ticked for the bulk actions
 
   const refresh = () => qc.invalidateQueries({ queryKey: ['websites'] })
   const act = (fn, ok, after) => ({
@@ -121,6 +124,9 @@ function Websites() {
     if (['static', 'php', 'proxy'].includes(filter) && s.type !== filter) return false
     return !q.trim() || s.domain.includes(q.trim().toLowerCase())
   })
+
+  const picked = shown.filter((s) => selected.includes(s.uuid))
+  const toggleSelect = (uuids) => setSelected((cur) => (uuids.every((u) => cur.includes(u)) ? cur.filter((u) => !uuids.includes(u)) : [...new Set([...cur, ...uuids])]))
 
   // One section per group (ungrouped last). Inside a group: running before stopped, production before
   // staging/dev/test, then by root domain so the sites of one project sit together, then by name.
@@ -219,10 +225,17 @@ function Websites() {
         <p className="rounded-lg border border-surface-border bg-surface-card py-12 text-center text-sm text-text-secondary">No website matches your filter.</p>
       ) : (
         <div className="space-y-6">
+          <BulkBar shown={shown} picked={picked} onSelect={setSelected} onDone={refresh} />
           {groups.map((g) => (
             <section key={g.key}>
               {g.title && (
                 <h2 className="mb-2 flex items-center gap-2 font-mono text-[11px] text-text-tertiary">
+                  <Checkbox
+                    aria-label={`Select all in ${g.title}`}
+                    checked={g.sites.every((s) => selected.includes(s.uuid))}
+                    indeterminate={!g.sites.every((s) => selected.includes(s.uuid)) && g.sites.some((s) => selected.includes(s.uuid))}
+                    onChange={() => toggleSelect(g.sites.map((s) => s.uuid))}
+                  />
                   <span className="h-2 w-2 rounded-full bg-text-tertiary" style={g.color ? { backgroundColor: g.color } : undefined} />{g.title}
                   <span className="bg-surface-hover px-1.5 py-px text-[11px] font-medium normal-case tracking-normal text-text-secondary">{g.sites.length}</span>
                 </h2>
@@ -239,6 +252,8 @@ function Websites() {
                       onDelete={() => { setDeleteFiles(false); setDel(s) }}
                       onFiles={() => navigate('/file-manager')}
                       group={groupOf('website', s.uuid)}
+                      selected={selected.includes(s.uuid)}
+                      onSelect={() => toggleSelect([s.uuid])}
                       onGroup={canEdit('groups') ? () => setAssign({ kind: 'website', ref: s.uuid, label: s.domain }) : undefined}
                     />
                   )

@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { CirclePause, ExternalLink, Settings2, Play, Square, ScrollText, Trash2, MoreHorizontal, Lock, LockOpen, FileCode2, Globe, ArrowLeftRight, FolderOpen, Waypoints, Folders } from 'lucide-react'
 import { cn } from '../../utils/cn'
+import Checkbox from '../../components/ui/Checkbox'
 import GroupBadge from '../groups/GroupBadge'
 import { compact } from '../../components/charts/scale'
 
@@ -38,7 +39,7 @@ function Menu({ items, onClose }) {
 }
 
 // One website. The whole card opens the manager; the buttons act without opening it.
-function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles, onGroup, group }) {
+function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles, onGroup, group, selected, onSelect }) {
   const [menu, setMenu] = useState(false)
   const T = TYPES[s.type] || TYPES.static
   const running = s.status === 'running'
@@ -48,9 +49,10 @@ function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, 
   const errRate = stats?.requests ? (stats.server_err / stats.requests) * 100 : 0
 
   return (
-    <article className={cn('group relative flex flex-col rounded-lg border bg-surface-card p-4 shadow-card transition-shadow hover:shadow-md', running ? 'border-surface-border' : 'border-danger/50 bg-danger/[0.04]')}>
+    <article className={cn('group relative flex flex-col rounded-lg border bg-surface-card p-4 shadow-card transition-shadow hover:shadow-md', selected ? 'border-primary' : running ? 'border-surface-border' : 'border-danger/50 bg-danger/[0.04]')}>
       {!running && <span className="absolute inset-y-3 left-0 w-1 rounded-r bg-danger" aria-hidden />}
       <div className="flex items-start gap-3">
+        <span className="flex h-11 shrink-0 items-center"><Checkbox aria-label={`Select ${s.domain}`} checked={selected} onChange={onSelect} /></span>
         <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-base font-bold uppercase" style={{ backgroundColor: `${T.color}22`, color: T.color }}>
           {s.domain.replace(/^www\./, '').charAt(0)}
           <span className={cn('absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-surface-card', running ? 'bg-success' : 'bg-danger')} title={running ? 'Running' : 'Stopped'} />
@@ -103,7 +105,7 @@ function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, 
 }
 
 // Compact one-line version of SiteCard for the list view.
-export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles, onGroup, group }) {
+export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, onDelete, onFiles, onGroup, group, selected, onSelect }) {
   const [menu, setMenu] = useState(false)
   const T = TYPES[s.type] || TYPES.static
   const running = s.status === 'running'
@@ -112,7 +114,8 @@ export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, on
   const url = `${s.ssl_enabled ? 'https' : 'http'}://${s.domain}`
 
   return (
-    <div className={cn('flex items-center gap-3 rounded-lg border bg-surface-card px-3.5 py-2.5 transition-shadow hover:shadow-md', running ? 'border-surface-border' : 'border-danger/50 bg-danger/[0.04]')}>
+    <div className={cn('flex items-center gap-3 rounded-lg border bg-surface-card px-3.5 py-2.5 transition-shadow hover:shadow-md', selected ? 'border-primary' : running ? 'border-surface-border' : 'border-danger/50 bg-danger/[0.04]')}>
+      <Checkbox aria-label={`Select ${s.domain}`} checked={selected} onChange={onSelect} />
       <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', running ? 'bg-success' : 'bg-danger')} title={running ? 'Running' : 'Stopped'} />
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: `${T.color}22`, color: T.color }} title={T.label}><T.icon size={15} /></span>
       <div className="min-w-0 flex-1">

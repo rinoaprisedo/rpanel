@@ -205,11 +205,8 @@ function FileManager() {
         <Button variant="secondary" disabled={!selected.length} onClick={() => ask('Compress to zip', 'Archive name', 'archive.zip', (v) => api.compressPaths(selected, join(cwd, v)))}><Archive size={14} className="text-amber-500" />Zip</Button>
         <Button variant="danger" disabled={!selected.length} onClick={() => setConfirm(selected)}><Trash2 size={14} />Delete</Button>
 
-        <div className="ml-auto flex items-center gap-3">
-          <label className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-text-secondary">
-            <input type="checkbox" checked={deep} onChange={(e) => setDeep(e.target.checked)} />Include sub-folders
-          </label>
-          <div className="relative w-56">
+        <div className="flex w-full flex-wrap items-center gap-3">
+          <div className="relative w-72 max-w-full">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
             <input
               value={query}
@@ -220,6 +217,9 @@ function FileManager() {
             />
             {query && <button className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button>}
           </div>
+          <label className="flex cursor-pointer select-none items-center gap-1.5 text-xs text-text-secondary">
+            <input type="checkbox" checked={deep} onChange={(e) => setDeep(e.target.checked)} />Include sub-folders
+          </label>
         </div>
       </div>
 

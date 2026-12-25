@@ -6,18 +6,33 @@ import Modal from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import { cn } from '../../utils/cn'
 import { assignGroup } from '../../api/groups'
+import { runBulk } from '../../utils/bulk'
 import useGroups, { DEFAULT_COLOR } from './useGroups'
 
-// Pick the group of one website or container. target: { kind: 'website' | 'container' | 'folder' | 'cron', ref, label }
-export default function AssignGroup({ target, onClose }) {
+// Pick the group of one item, or of several at once.
+// target: { kind: 'website' | 'container' | 'folder' | 'cron', ref | refs, label }
+export default function AssignGroup({ target, onClose, onSaved }) {
   const qc = useQueryClient()
   const { groups, groupOf } = useGroups()
   const [sel, setSel] = useState('')
-  useEffect(() => { if (target) setSel(groupOf(target.kind, target.ref)?.uuid || '') }, [target]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!target) return
+    // Several items: preselect their group only when they all share it.
+    const current = new Set((target.refs || [target.ref]).map((r) => groupOf(target.kind, r)?.uuid || ''))
+    setSel(current.size === 1 ? [...current][0] : null)
+  }, [target]) // eslint-disable-line react-hooks/exhaustive-deps
   const save = useMutation({
-    mutationFn: () => assignGroup(target.kind, target.ref, sel),
-    onSuccess: () => { toast.success('Group saved'); qc.invalidateQueries({ queryKey: ['groups'] }); onClose() },
-    onError: (e) => toast.error(e.response?.data?.message || 'Operation failed'),
+    mutationFn: async () => {
+      if (!target.refs) return assignGroup(target.kind, target.ref, sel)
+      const failed = await runBulk(target.refs, (r) => assignGroup(target.kind, r, sel))
+      if (failed.length) {
+        qc.invalidateQueries({ queryKey: ['groups'] })
+        throw new Error(`${failed.length} of ${target.refs.length} failed: ${failed[0].message}`)
+      }
+      return null
+    },
+    onSuccess: () => { toast.success('Group saved'); qc.invalidateQueries({ queryKey: ['groups'] }); onSaved?.(); onClose() },
+    onError: (e) => toast.error(e.response?.data?.message || (target?.refs && e.message) || 'Operation failed'),
   })
   const opts = [{ uuid: '', name: 'No group', color: '' }, ...groups]
   return (
@@ -37,7 +52,7 @@ export default function AssignGroup({ target, onClose }) {
         </div>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</Button>
+          <Button onClick={() => save.mutate()} disabled={save.isPending || sel === null}>{save.isPending ? 'Saving…' : 'Save'}</Button>
         </div>
       </div>
     </Modal>

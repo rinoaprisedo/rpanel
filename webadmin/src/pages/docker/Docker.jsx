@@ -15,6 +15,8 @@ import AssignGroup from '../groups/AssignGroup'
 import GroupBadge from '../groups/GroupBadge'
 import useGroups from '../groups/useGroups'
 import usePermission from '../../hooks/usePermission'
+import Checkbox from '../../components/ui/Checkbox'
+import ContainerBulkBar from './ContainerBulkBar'
 import RunForm, { emptyRun } from './RunForm'
 import * as api from '../../api/docker'
 
@@ -30,7 +32,8 @@ function Docker() {
   const qc = useQueryClient()
   const [tab, setTab] = useState('Overview')
   const [search, setSearch] = useState('')
-  const changeTab = (t) => { setTab(t); setSearch('') }
+  const [selected, setSelected] = useState([]) // container ids ticked for the bulk actions
+  const changeTab = (t) => { setTab(t); setSearch(''); setSelected([]) }
   const { data: stRes, isLoading } = useQuery({ queryKey: ['docker-status'], queryFn: api.getDockerStatus })
   const st = stRes?.data
   const ready = st?.installed && st?.running
@@ -112,6 +115,8 @@ function Docker() {
     )
   }
 
+  const shownContainers = sortByGroup(match(containers.data?.data, search, (c) => `${c.name} ${c.image} ${c.state} ${c.ports}`), 'container', (c) => c.name)
+  const toggleSelect = (id) => setSelected((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]))
   const stateBadge = (s) => <Badge variant={s === 'running' ? 'success' : s === 'paused' ? 'warning' : 'neutral'}>{s}</Badge>
 
   return (
@@ -126,8 +131,10 @@ function Docker() {
 
       {tab === 'Containers' && (
         <Table query={containers} search={search} onSearch={setSearch} placeholder="Search container or image…" action={<Button onClick={() => setRunForm(emptyRun)}><Plus size={14} />Run container</Button>}
-          head={['Name', 'Image', 'State', 'Ports', '']}
-          rows={sortByGroup(match(containers.data?.data, search, (c) => `${c.name} ${c.image} ${c.state} ${c.ports}`), 'container', (c) => c.name).map((c) => [
+          bar={shownContainers.length > 0 && <ContainerBulkBar shown={shownContainers} picked={shownContainers.filter((c) => selected.includes(c.id))} onSelect={setSelected} onDone={() => inv('d-containers')} />}
+          head={['', 'Name', 'Image', 'State', 'Ports', '']}
+          rows={shownContainers.map((c) => [
+            <Checkbox key="c" aria-label={`Select ${c.name}`} className="align-middle" checked={selected.includes(c.id)} onChange={() => toggleSelect(c.id)} />,
             <span key="n" className="flex flex-col items-start gap-1 font-medium">{c.name}<GroupBadge group={groupCtx.groupOf(c)} /></span>, <span key="i" className="font-mono text-xs">{c.image}</span>,
             <span key="s" title={c.status}>{stateBadge(c.state)}</span>, <span key="p" className="text-xs text-text-secondary">{c.ports}</span>,
             <ContainerActions key="a" c={c} busy={busyOf(c)} act={act} showLogs={showLogs} setConfirm={setConfirm} />,
@@ -264,13 +271,14 @@ function SearchBox({ value, onChange, placeholder, className = 'w-full max-w-xs'
   )
 }
 
-function Table({ query, action, head, rows, search, onSearch, placeholder }) {
+function Table({ query, action, bar, head, rows, search, onSearch, placeholder }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {onSearch ? <SearchBox value={search} onChange={onSearch} placeholder={placeholder} /> : <span />}
         {action}
       </div>
+      {bar}
       <div className="overflow-x-auto rounded-lg border border-surface-border bg-surface-card">
         {query.isLoading ? <Skeleton className="h-40 w-full" /> : query.error ? (
           <p className="p-6 text-sm text-danger">{errMsg(query.error)}</p>
