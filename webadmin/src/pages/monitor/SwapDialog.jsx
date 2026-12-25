@@ -56,20 +56,20 @@ export default function SwapDialog({ open, onClose }) {
       {isLoading ? <p className="text-sm text-text-secondary">Loading…</p> : error ? <p className="text-sm text-danger">{errMsg(error)}</p> : info && (
         <form onSubmit={(e) => { e.preventDefault(); save.mutate({ size_mb: mb, swappiness }) }} className="space-y-5">
           <div className="grid grid-cols-3 gap-3 text-sm">
-            <div><p className="text-[11px] font-medium uppercase tracking-wide text-text-tertiary">Total swap</p><p className="mt-0.5 font-semibold text-text-primary">{info.total ? formatBytes(info.total) : 'none'}</p></div>
-            <div><p className="text-[11px] font-medium uppercase tracking-wide text-text-tertiary">In use</p><p className="mt-0.5 font-semibold text-text-primary">{formatBytes(info.used)}</p></div>
-            <div><p className="text-[11px] font-medium uppercase tracking-wide text-text-tertiary">Memory</p><p className="mt-0.5 font-semibold text-text-primary">{formatBytes(info.mem_total)}</p></div>
+            <div><p className="font-mono text-[11px] text-text-tertiary">Total swap</p><p className="mt-0.5 font-semibold text-text-primary">{info.total ? formatBytes(info.total) : 'none'}</p></div>
+            <div><p className="font-mono text-[11px] text-text-tertiary">In use</p><p className="mt-0.5 font-semibold text-text-primary">{formatBytes(info.used)}</p></div>
+            <div><p className="font-mono text-[11px] text-text-tertiary">Memory</p><p className="mt-0.5 font-semibold text-text-primary">{formatBytes(info.mem_total)}</p></div>
           </div>
 
           <div>
-            <span className="mb-1.5 block text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Swap file size ({info.file_path})</span>
+            <span className="mb-1.5 block font-mono text-[11px] text-text-tertiary">Swap file size ({info.file_path})</span>
             <div className="flex flex-wrap gap-2">
               {presets.map((v) => (
-                <button type="button" key={v} onClick={() => setSizeState(String(v))} aria-pressed={mb === v} className={cn('h-8 rounded-md border px-3 text-[13px] font-medium transition-colors', mb === v ? 'border-primary bg-primary text-white' : 'border-surface-border text-text-secondary hover:bg-surface-hover')}>{label(v)}</button>
+                <button type="button" key={v} onClick={() => setSizeState(String(v))} aria-pressed={mb === v} className={cn('h-8 rounded-md border px-3 text-[13px] font-medium transition-colors', mb === v ? 'border-primary bg-primary text-on-primary' : 'border-surface-border text-text-secondary hover:bg-surface-hover')}>{label(v)}</button>
               ))}
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <input type="number" min={0} max={info.max_size_mb} step={128} value={size} onChange={(e) => setSizeState(e.target.value)} aria-label="Swap size in MB" className="h-[42px] w-36 rounded-md border-[1.5px] border-surface-border bg-field px-3 text-sm text-text-primary outline-none focus:border-primary" />
+              <input type="number" min={0} max={info.max_size_mb} step={128} value={size} onChange={(e) => setSizeState(e.target.value)} aria-label="Swap size in MB" className="h-[42px] w-36 rounded-md border border-surface-border bg-field px-3 text-sm text-text-primary outline-none focus:border-primary" />
               <span className="text-sm text-text-secondary">MB</span>
               {info.max_size_mb >= info.min_size_mb && rec <= info.max_size_mb && <button type="button" onClick={() => setSizeState(String(rec))} className="ml-auto text-xs font-medium text-primary hover:underline">Use recommended ({label(rec)})</button>}
             </div>
@@ -79,7 +79,7 @@ export default function SwapDialog({ open, onClose }) {
 
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor="swappiness" className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Swappiness</label>
+              <label htmlFor="swappiness" className="font-mono text-[11px] text-text-tertiary">Swappiness</label>
               <span className="font-mono text-sm font-semibold text-text-primary">{swappiness}</span>
             </div>
             <input id="swappiness" type="range" min={0} max={100} value={swappiness} onChange={(e) => setSwappiness(Number(e.target.value))} className="mt-2 w-full accent-primary" />

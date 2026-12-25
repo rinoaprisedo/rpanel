@@ -43,10 +43,13 @@ func (s *Service) List() (map[string]string, error) {
 // sensitive (mail credentials, API keys, etc live under other keys in the
 // same table and must stay behind the authenticated List()).
 var publicKeys = map[string]bool{
-	"app_name":      true,
-	"app_logo":      true,
-	"app_favicon":   true,
-	"primary_color": true,
+	"app_name":           true,
+	"app_logo":           true,
+	"app_favicon":        true,
+	"primary_color":      true,
+	"sidebar_color":      true,
+	"primary_color_dark": true,
+	"sidebar_color_dark": true,
 }
 
 // Public returns only the whitelisted branding settings, for the login page
@@ -76,8 +79,10 @@ func validSetting(key, value string) bool {
 	switch key {
 	case "app_name":
 		return len(value) > 0 && len(value) <= 60 && !strings.ContainsAny(value, "<>\r\n")
-	case "primary_color":
+	case "primary_color", "primary_color_dark":
 		return hexColorRe.MatchString(value)
+	case "sidebar_color", "sidebar_color_dark":
+		return value == "" || hexColorRe.MatchString(value) // empty = the theme's own sidebar color
 	case "maintenance_mode":
 		return value == "true" || value == "false"
 	case "app_logo", "app_favicon":

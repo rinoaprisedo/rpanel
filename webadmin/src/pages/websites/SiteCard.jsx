@@ -95,7 +95,7 @@ function SiteCard({ site: s, stats, daysLeft, busy, onManage, onToggle, onLogs, 
           <button onClick={onToggle} disabled={busy} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-surface-border px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-hover disabled:opacity-50">
             {running ? <><Square size={12} />Stop</> : <><Play size={12} />Start</>}
           </button>
-          <button onClick={onManage} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-white transition-opacity hover:opacity-90"><Settings2 size={12} />Manage</button>
+          <button onClick={onManage} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-on-primary transition-opacity hover:opacity-90"><Settings2 size={12} />Manage</button>
         </div>
       </div>
     </article>
@@ -128,7 +128,7 @@ export function SiteRow({ site: s, stats, daysLeft, busy, onManage, onToggle, on
       <button onClick={onToggle} disabled={busy} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-surface-border px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-hover disabled:opacity-50">
         {running ? <><Square size={12} />Stop</> : <><Play size={12} />Start</>}
       </button>
-      <button onClick={onManage} className="hidden h-8 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-white transition-opacity hover:opacity-90 sm:inline-flex"><Settings2 size={12} />Manage</button>
+      <button onClick={onManage} className="hidden h-8 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-on-primary transition-opacity hover:opacity-90 sm:inline-flex"><Settings2 size={12} />Manage</button>
       <div className="relative">
         <button onClick={() => setMenu((v) => !v)} aria-label="More actions" className="rounded-md p-1.5 text-text-tertiary hover:bg-surface-hover hover:text-text-primary"><MoreHorizontal size={16} /></button>
         {menu && (

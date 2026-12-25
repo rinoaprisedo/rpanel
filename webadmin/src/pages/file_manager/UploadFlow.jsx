@@ -10,8 +10,8 @@ const errMsg = (e) => (e.response?.status === 409 ? 'Already exists' : e.respons
 
 function Bar({ value, tone = 'bg-primary' }) {
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-surface-hover">
-      <div className={cn('h-full rounded-full transition-[width] duration-200', tone)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
+    <div className="h-2 w-full overflow-hidden bg-surface-hover">
+      <div className={cn('h-full transition-[width] duration-200', tone)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
   )
 }

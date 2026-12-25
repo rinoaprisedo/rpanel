@@ -38,7 +38,7 @@ function Explorer({ sid, dbs, onNew, onBackup, onDrop, backupBusy }) {
         </div>
         <div className="relative border-b border-surface-border p-3">
           <Search size={14} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter…" className="h-9 w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter…" className="h-9 w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
         </div>
         <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2">
           {dbs.isLoading && <Skeleton className="h-32 w-full" />}
@@ -81,14 +81,14 @@ function Explorer({ sid, dbs, onNew, onBackup, onDrop, backupBusy }) {
               <>
                 <div className="relative max-w-sm">
                   <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-                  <input value={tf} onChange={(e) => setTf(e.target.value)} placeholder="Filter tables…" className="h-9 w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+                  <input value={tf} onChange={(e) => setTf(e.target.value)} placeholder="Filter tables…" className="h-9 w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
                 </div>
                 {tables.isLoading ? <Skeleton className="h-48 w-full" /> : tables.error ? (
                   <p className="text-sm text-danger">{errMsg(tables.error)}</p>
                 ) : (
                   <div className="overflow-x-auto rounded-lg border border-surface-border">
                     <table className="w-full text-sm">
-                      <thead className="bg-surface-hover text-left text-xs uppercase text-text-secondary">
+                      <thead className="bg-surface-hover text-left font-mono text-[11px] text-text-tertiary">
                         <tr><th className="p-3">Table</th><th className="p-3 text-right">Rows (approx.)</th><th className="p-3 text-right">Size</th></tr>
                       </thead>
                       <tbody>

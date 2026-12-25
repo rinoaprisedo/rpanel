@@ -39,7 +39,7 @@ function Insights({ items, bare }) {
               <span className={cn('mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md', L.wash, L.tone)}><Icon size={15} strokeWidth={2} /></span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-text-primary">
-                  <span className={cn('mr-2 text-[11px] font-semibold uppercase tracking-wide', L.tone)}>{L.label}</span>{it.title}
+                  <span className={cn('mr-2 font-mono text-[11px]', L.tone)}>{L.label}</span>{it.title}
                 </p>
                 <p className="mt-0.5 text-xs leading-5 text-text-secondary">{it.detail}</p>
               </div>
@@ -71,12 +71,12 @@ export function AttentionButton({ items }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="inline-flex h-9 items-center gap-2 rounded-full border border-surface-border bg-surface-card px-3.5 text-xs font-medium text-text-primary shadow-card transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
+        className="inline-flex h-9 items-center gap-2 border border-surface-border bg-surface-card px-3.5 text-xs font-medium text-text-primary shadow-card transition-colors hover:border-surface-border-hover hover:bg-surface-hover"
         aria-label={real.length ? `${real.length} items need attention` : 'No items need attention'}
       >
         {real.length ? <Bell size={14} className={L.tone} /> : <CircleCheck size={14} className="text-success" />}
         Needs attention
-        {real.length > 0 && <span className={cn('flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold', worst === 'critical' ? 'bg-danger text-white' : worst === 'warning' ? 'bg-warning text-white' : 'bg-info text-white')}>{real.length}</span>}
+        {real.length > 0 && <span className={cn('flex h-5 min-w-[20px] items-center justify-center px-1.5 text-[11px] font-semibold', worst === 'critical' ? 'bg-danger text-white' : worst === 'warning' ? 'bg-warning text-white' : 'bg-info text-white')}>{real.length}</span>}
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Needs attention" size="lg">
         <div className="-mx-[26px] -my-6"><Insights items={items || []} bare /></div>

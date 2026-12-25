@@ -1,22 +1,23 @@
 import { create } from 'zustand'
 import useSettingsStore from './settingsStore'
-import { applyPrimaryColor } from '../utils/color'
 
 const KEY = 'rpanel-theme'
 
-// Dark unless the user explicitly chose light.
+// An explicit choice wins; otherwise light (ink on paper).
 const initial = () => {
   try {
-    return localStorage.getItem(KEY) === 'light' ? 'light' : 'dark'
+    const saved = localStorage.getItem(KEY)
+    if (saved === 'dark' || saved === 'light') return saved
   } catch {
-    return 'dark'
+    // storage can be blocked; fall back to the default
   }
+  return 'light'
 }
 
 // The brand color is recomputed on every switch because dark mode uses a lighter shade of it.
 const apply = (theme) => {
   document.documentElement.classList.toggle('dark', theme === 'dark')
-  applyPrimaryColor(useSettingsStore.getState().primaryColor)
+  useSettingsStore.getState().applyBrand()
 }
 
 const useThemeStore = create((set, get) => ({
@@ -25,7 +26,7 @@ const useThemeStore = create((set, get) => ({
     try {
       localStorage.setItem(KEY, theme)
     } catch {
-      // storage can be blocked; the theme then lasts for this session only
+      // the theme then lasts for this session only
     }
     apply(theme)
     set({ theme })

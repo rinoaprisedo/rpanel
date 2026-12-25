@@ -37,10 +37,10 @@ export const rangeLabel = (r) => HISTORY_RANGES.find((x) => x[0] === r)?.[1].toL
 
 export function RangeBar({ range, setRange, right, children, ranges = RANGES }) {
   return (
-    <div className="sticky top-[60px] z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-lg border border-surface-border bg-surface-card/95 px-3 py-2 backdrop-blur">
+    <div className="sticky top-[64px] lg:top-0 z-10 -mx-1 flex flex-wrap items-center gap-3 rounded-lg border border-surface-border bg-surface-card/95 px-3 py-2 backdrop-blur">
       <div className="inline-flex rounded-md border border-surface-border p-0.5" role="group" aria-label="Time range">
         {ranges.map(([k, , short]) => (
-          <button key={k} onClick={() => setRange(k)} aria-pressed={range === k} className={cn('h-7 rounded-[8px] px-3 text-xs font-medium transition-colors', range === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}>{short}</button>
+          <button key={k} onClick={() => setRange(k)} aria-pressed={range === k} className={cn('h-7 px-3 text-xs font-medium transition-colors', range === k ? 'bg-primary text-on-primary' : 'text-text-secondary hover:bg-surface-hover')}>{short}</button>
         ))}
       </div>
       {children}
@@ -62,7 +62,7 @@ export function Facts({ items }) {
     <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
       {items.filter(Boolean).map(([k, v]) => (
         <div key={k} className="min-w-0">
-          <dt className="text-[11px] font-medium uppercase tracking-wide text-text-tertiary">{k}</dt>
+          <dt className="font-mono text-[11px] text-text-tertiary">{k}</dt>
           <dd className="mt-0.5 truncate text-sm text-text-primary" title={typeof v === 'string' ? v : undefined}>{v}</dd>
         </div>
       ))}

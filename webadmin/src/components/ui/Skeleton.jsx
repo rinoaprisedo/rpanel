@@ -1,7 +1,7 @@
 import { cn } from '../../utils/cn'
 
 function Skeleton({ className }) {
-  return <div className={cn('animate-pulse rounded bg-surface-border', className)} />
+  return <div className={cn('animate-pulse rounded bg-surface-hover', className)} />
 }
 
 export function TableSkeleton({ rows = 5, cols = 5 }) {

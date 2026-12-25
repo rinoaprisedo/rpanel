@@ -71,9 +71,9 @@ function Users() {
       sortable: true,
       render: (row) => (
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+          <div className="flex h-8 w-8 items-center justify-center bg-primary/10 text-xs font-semibold text-primary">
             {row.avatar ? (
-              <img src={row.avatar} alt={row.name} className="h-8 w-8 rounded-full object-cover" />
+              <img src={row.avatar} alt={row.name} className="h-8 w-8 object-cover" />
             ) : (
               row.name?.charAt(0).toUpperCase()
             )}

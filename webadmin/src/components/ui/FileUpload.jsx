@@ -22,7 +22,7 @@ function FileUpload({
 
   return (
     <div className={cn('flex flex-col gap-1', className)}>
-      {label && <p className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">{label}</p>}
+      {label && <p className="font-mono text-[11px] text-text-tertiary">{label}</p>}
 
       <div
         role="button"
@@ -79,7 +79,7 @@ function FileUpload({
               e.stopPropagation()
               onClear()
             }}
-            className="shrink-0 rounded-full p-1.5 text-text-secondary transition-colors hover:bg-danger/10 hover:text-danger"
+            className="shrink-0 p-1.5 text-text-secondary transition-colors hover:bg-danger/10 hover:text-danger"
             aria-label="Remove file"
           >
             <X className="h-4 w-4" />

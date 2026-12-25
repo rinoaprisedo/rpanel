@@ -253,7 +253,7 @@ func seedSettings(db *gorm.DB) {
 		"app_name":         "RPanel",
 		"app_logo":         "",
 		"app_favicon":      "",
-		"primary_color":    "#de0202",
+		"primary_color":    "#0a0a0a",
 		"maintenance_mode": "false",
 	}
 	for key, t := range defaults {
@@ -264,6 +264,13 @@ func seedSettings(db *gorm.DB) {
 	// defaults; replace those, but never a value somebody chose themselves.
 	for key, old := range map[string]string{"app_name": "BaseProject", "primary_color": "#35494d"} {
 		db.Model(&settings.Setting{}).Where("key = ? AND value = ?", key, old).Update("value", values[key])
+	}
+	// The default look moved from red to ink on paper. sidebar_color only exists once somebody saved a theme in
+	// Settings, so without it #de0202 is the old default; with it, red was picked on purpose and stays.
+	var themed int64
+	db.Model(&settings.Setting{}).Where("key = ?", "sidebar_color").Count(&themed)
+	if themed == 0 {
+		db.Model(&settings.Setting{}).Where("key = ? AND value = ?", "primary_color", "#de0202").Update("value", values["primary_color"])
 	}
 }
 

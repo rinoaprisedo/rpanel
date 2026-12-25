@@ -30,8 +30,8 @@ const edge = { success: 'before:bg-success', failed: 'before:bg-danger', running
 function Switch({ checked, onChange, disabled, label }) {
   return (
     <button role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={onChange}
-      className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors disabled:opacity-50', checked ? 'bg-primary' : 'bg-surface-border-hover')}>
-      <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all', checked ? 'left-[18px]' : 'left-0.5')} />
+      className={cn('relative h-5 w-9 shrink-0 transition-colors disabled:opacity-50', checked ? 'bg-primary' : 'bg-surface-border-hover')}>
+      <span className={cn('absolute top-0.5 h-4 w-4 bg-surface-card transition-all', checked ? 'left-[18px]' : 'left-0.5')} />
     </button>
   )
 }
@@ -152,11 +152,11 @@ function Cron() {
               </Select>
             </div>
             <div>
-              <label className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Schedule</label>
+              <label className="font-mono text-[11px] text-text-tertiary">Schedule</label>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {presets.map(([v, l]) => (
                   <button type="button" key={v} onClick={() => setForm({ ...form, schedule: v })}
-                    className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', form.schedule === v ? 'border-primary bg-primary/10 text-primary' : 'border-surface-border text-text-secondary hover:bg-surface-hover')}>{l}</button>
+                    className={cn('border px-3 py-1 text-xs font-medium transition-colors', form.schedule === v ? 'border-primary bg-primary/10 text-primary' : 'border-surface-border text-text-secondary hover:bg-surface-hover')}>{l}</button>
                 ))}
               </div>
               <div className="mt-2 flex items-center gap-3">
@@ -166,8 +166,8 @@ function Cron() {
             </div>
             {form.type === 'shell' ? (
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Script (bash)</label>
-                <textarea rows={8} spellCheck={false} className="w-full rounded-md border-[1.5px] border-surface-border bg-[#14130f] p-3 font-mono text-xs text-gray-200 outline-none focus:border-primary" placeholder={'#!/bin/bash\ntar czf /www/backup/site.tgz /www/wwwroot/example.com'} value={form.command} onChange={set('command')} />
+                <label className="font-mono text-[11px] text-text-tertiary">Script (bash)</label>
+                <textarea rows={8} spellCheck={false} className="w-full rounded-md border border-surface-border bg-[#14130f] p-3 font-mono text-xs text-gray-200 outline-none focus:border-primary" placeholder={'#!/bin/bash\ntar czf /www/backup/site.tgz /www/wwwroot/example.com'} value={form.command} onChange={set('command')} />
               </div>
             ) : (
               <Input label="URL" placeholder="https://example.com/cron.php?key=…" value={form.command} onChange={set('command')} />

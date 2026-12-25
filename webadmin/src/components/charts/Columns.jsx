@@ -12,7 +12,7 @@ export default function Columns({ values, labels, fmt = (v) => v.toLocaleString(
         {values.map((v, i) => (
           <div key={i} className="group relative flex h-full flex-1 items-end" title={`${labels[i]}: ${fmt(v)}${total ? ` (${((v / total) * 100).toFixed(1)}%)` : ''}`}>
             <div
-              className={cn('w-full rounded-t-[3px] transition-[height,opacity] duration-300 group-hover:opacity-100', i === peak && v > 0 ? 'opacity-100' : 'opacity-70')}
+              className={cn('w-full transition-[height,opacity] duration-300 group-hover:opacity-100', i === peak && v > 0 ? 'opacity-100' : 'opacity-70')}
               style={{ height: `${v ? Math.max(3, (v / max) * 100) : 0}%`, backgroundColor: color }}
             />
           </div>

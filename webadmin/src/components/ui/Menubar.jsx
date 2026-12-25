@@ -81,8 +81,8 @@ export function MenubarToggle({ label, icon: Icon, checked, onChange, disabled, 
     >
       {Icon && <Icon size={15} className={checked ? 'text-primary' : undefined} />}
       {label}
-      <span className={cn('relative h-4 w-7 rounded-full transition-colors', checked ? 'bg-primary' : 'bg-surface-border')}>
-        <span className={cn('absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all', checked ? 'left-3.5' : 'left-0.5')} />
+      <span className={cn('relative h-4 w-7 transition-colors', checked ? 'bg-primary' : 'bg-surface-border')}>
+        <span className={cn('absolute top-0.5 h-3 w-3 bg-surface-card transition-all', checked ? 'left-3.5' : 'left-0.5')} />
       </span>
     </button>
   )

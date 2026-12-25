@@ -71,7 +71,7 @@ function RpanelUpdate() {
     <div className="max-w-3xl space-y-6">
       <section className={cn('flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5', available ? 'border-primary/40 bg-primary/5' : 'border-success/30 bg-success-bg')}>
         <div className="flex items-center gap-4">
-          <span className={cn('flex h-12 w-12 items-center justify-center rounded-2xl text-white', available ? 'bg-primary' : 'bg-success')}>
+          <span className={cn('flex h-12 w-12 items-center justify-center rounded-2xl', available ? 'bg-primary text-on-primary' : 'bg-success text-white')}>
             {available ? <ArrowUpCircle size={24} /> : <CircleCheck size={24} />}
           </span>
           <div>

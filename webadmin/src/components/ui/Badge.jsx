@@ -12,7 +12,7 @@ function Badge({ variant = 'neutral', children, className }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize',
+        'inline-flex h-[22px] items-center px-2 font-mono text-[11px] capitalize',
         variants[variant],
         className,
       )}

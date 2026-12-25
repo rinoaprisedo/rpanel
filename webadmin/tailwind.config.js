@@ -4,19 +4,32 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      // Same look as basego: Helvetica + Menlo, square corners, flat surfaces
+      // with 1px lines instead of soft shadows.
       fontFamily: {
-        sans: ['DM Sans', 'sans-serif'],
-        mono: ['DM Mono', 'monospace'],
+        sans: ['"Helvetica Neue"', 'Helvetica', 'Arial', 'system-ui', 'sans-serif'],
+        mono: ['Menlo', '"SF Mono"', 'SFMono-Regular', 'Consolas', '"Liberation Mono"', 'monospace'],
       },
       borderRadius: {
-        md: '10px',
-        lg: '14px',
-        xl: '18px',
+        none: '0',
+        sm: '0',
+        DEFAULT: '0',
+        md: '0',
+        lg: '0',
+        xl: '0',
+        '2xl': '0',
+        '3xl': '0',
       },
+      // Flat brand: separation comes from 1px borders, not shadows or rings.
       boxShadow: {
-        card: '0 1px 3px rgba(0,0,0,.07)',
-        md: '0 4px 16px rgba(0,0,0,.08)',
-        toast: '0 4px 20px rgba(0,0,0,.18)',
+        sm: 'none',
+        DEFAULT: 'none',
+        card: 'none',
+        md: 'none',
+        lg: 'none',
+        xl: 'none',
+        '2xl': 'none',
+        toast: 'none',
       },
       colors: {
         primary: {
@@ -35,13 +48,20 @@ export default {
           border: 'rgb(var(--c-border) / <alpha-value>)',
           'border-hover': 'rgb(var(--c-border-hover) / <alpha-value>)',
         },
+        // Form controls (inputs, selects, textareas): white in light mode, a
+        // slightly deeper tone than the card in dark mode.
         field: 'rgb(var(--c-field) / <alpha-value>)',
-        ide: { border: '#2c2d31', bar: '#25262a', muted: '#7d8290' },
+        ide: { border: '#33322d', bar: '#1d1b17', muted: '#8c8b85' },
         text: {
           primary: 'rgb(var(--c-text) / <alpha-value>)',
           secondary: 'rgb(var(--c-text-2) / <alpha-value>)',
           tertiary: 'rgb(var(--c-text-3) / <alpha-value>)',
         },
+        // Fixed brand accents (not affected by the Settings > Appearance color).
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        paper: 'rgb(var(--c-paper) / <alpha-value>)',
+        accent: 'rgb(var(--c-accent) / <alpha-value>)',
+        'on-primary': 'rgb(var(--c-on-primary) / <alpha-value>)',
         danger: 'rgb(var(--c-danger) / <alpha-value>)',
         'danger-bg': 'rgb(var(--c-danger-bg) / <alpha-value>)',
         success: 'rgb(var(--c-success) / <alpha-value>)',

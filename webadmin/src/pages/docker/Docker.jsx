@@ -201,13 +201,13 @@ function Docker() {
         {logs && (
           <div className="space-y-3">
             <Button variant="secondary" onClick={() => logs.reload()}>Refresh</Button>
-            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#1a1917] p-3 font-mono text-xs text-gray-200">{logs.text || '(empty)'}</pre>
+            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#14130f] p-3 font-mono text-xs text-gray-200">{logs.text || '(empty)'}</pre>
           </div>
         )}
       </Modal>
 
       <Modal open={!!output} onClose={() => setOutput(null)} title={output?.title} size="lg">
-        <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#1a1917] p-3 font-mono text-xs text-gray-200">{output?.text}</pre>
+        <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#14130f] p-3 font-mono text-xs text-gray-200">{output?.text}</pre>
       </Modal>
 
       <ConfirmDialog open={!!prune} onClose={() => setPrune(null)} loading={pruneImg.isPending} title="Clear image" variant="primary"
@@ -259,7 +259,7 @@ function SearchBox({ value, onChange, placeholder, className = 'w-full max-w-xs'
     <div className={cn('relative', className)}>
       <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
-        className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
+        className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
     </div>
   )
 }
@@ -276,7 +276,7 @@ function Table({ query, action, head, rows, search, onSearch, placeholder }) {
           <p className="p-6 text-sm text-danger">{errMsg(query.error)}</p>
         ) : (
           <table className="w-full text-sm">
-            <thead className="border-b border-surface-border text-left text-xs uppercase text-text-secondary">
+            <thead className="border-b border-surface-border text-left font-mono text-[11px] text-text-tertiary">
               <tr>{head.map((h, i) => <th key={i} className="p-3">{h}</th>)}</tr>
             </thead>
             <tbody>
@@ -306,7 +306,7 @@ function Meter({ label, value, text, tone }) {
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs"><span className="text-text-secondary">{label}</span><span className={cn('font-mono', tone)}>{text}</span></div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-surface-hover"><div className={cn('h-full rounded-full transition-[width] duration-500', w > 85 ? 'bg-danger' : w > 60 ? 'bg-warning' : 'bg-success')} style={{ width: `${Math.max(w, 1)}%` }} /></div>
+      <div className="h-1.5 overflow-hidden bg-surface-hover"><div className={cn('h-full transition-[width] duration-500', w > 85 ? 'bg-danger' : w > 60 ? 'bg-warning' : 'bg-success')} style={{ width: `${Math.max(w, 1)}%` }} /></div>
     </div>
   )
 }
@@ -354,7 +354,7 @@ function Overview({ overview, containers, stats, refetch, act, busyOf, showLogs,
           </div>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             <div className="relative shrink-0">
-              <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter containers" className="h-[38px] appearance-none rounded-md border-[1.5px] border-surface-border bg-field pl-3 pr-9 text-sm text-text-primary outline-none focus:border-primary">
+              <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter containers" className="h-[38px] appearance-none rounded-md border border-surface-border bg-field pl-3 pr-9 text-sm text-text-primary outline-none focus:border-primary">
                 <option value="all">All</option><option value="running">Running</option><option value="stopped">Stopped</option>
               </select>
               <ChevronDown size={16} strokeWidth={1.7} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary" />

@@ -52,7 +52,7 @@ export default function ChartCard({ title, subtitle, legend, table, busy, classN
 export function LegendItem({ color, label, value, shape = 'square' }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-text-secondary">
-      <span className={cn('inline-block shrink-0', shape === 'line' ? 'h-0.5 w-3.5 rounded' : 'h-2.5 w-2.5 rounded-[3px]')} style={{ backgroundColor: color }} />
+      <span className={cn('inline-block shrink-0', shape === 'line' ? 'h-0.5 w-3.5 rounded' : 'h-2.5 w-2.5')} style={{ backgroundColor: color }} />
       {label}
       {value !== undefined && <span className="font-medium text-text-primary">{value}</span>}
     </span>

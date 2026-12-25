@@ -32,7 +32,7 @@ function RowForm({ columns, row, busy, onSubmit, onClose }) {
           {columns.map((c) => {
             const x = vals[c.name]
             const locked = editing && c.primary
-            const cls = 'w-full rounded-md border-[1.5px] border-surface-border bg-field px-3 py-2 font-mono text-xs outline-none focus:border-primary disabled:opacity-60'
+            const cls = 'w-full rounded-md border border-surface-border bg-field px-3 py-2 font-mono text-xs outline-none focus:border-primary disabled:opacity-60'
             return (
               <div key={c.name}>
                 <div className="mb-1 flex items-center justify-between gap-2">

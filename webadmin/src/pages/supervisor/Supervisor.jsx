@@ -60,7 +60,7 @@ function Supervisor() {
         <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-surface-hover text-text-secondary"><Layers size={28} /></span>
         <h2 className="text-lg font-semibold text-text-primary">Supervisor is not installed</h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-text-secondary">Install it from the App Store to keep queue workers, bots and other long-running processes alive.</p>
-        <Link to="/app-store" className="mt-5 inline-flex h-[38px] items-center rounded-md bg-primary px-4 text-[13px] font-medium text-white hover:opacity-90">Open App Store</Link>
+        <Link to="/app-store" className="mt-5 inline-flex h-[38px] items-center rounded-md bg-primary px-4 text-[13px] font-medium text-on-primary hover:opacity-90">Open App Store</Link>
       </div>
     )
   }
@@ -98,7 +98,7 @@ function Supervisor() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="relative w-full max-w-xs">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search program…" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search program…" className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
         </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={() => statusQ.refetch()} aria-label="Refresh"><RefreshCw size={14} className={statusQ.isFetching ? 'animate-spin' : ''} /></Button>
@@ -109,7 +109,7 @@ function Supervisor() {
       <div className="overflow-x-auto rounded-xl border border-surface-border bg-surface-card">
         {statusQ.isLoading ? <Skeleton className="h-40 w-full" /> : (
           <table className="w-full text-sm">
-            <thead className="border-b border-surface-border text-left text-xs uppercase text-text-secondary">
+            <thead className="border-b border-surface-border text-left font-mono text-[11px] text-text-tertiary">
               <tr><th className="p-3">Program</th><th className="p-3">State</th><th className="p-3">Details</th><th className="p-3 text-right">Actions</th></tr>
             </thead>
             <tbody>
@@ -163,8 +163,8 @@ function Supervisor() {
               <label className="flex items-end gap-3 pb-2"><Switch checked={form.autostart} onChange={(v) => setForm({ ...form, autostart: v })} label="Start automatically" /><span className="text-sm text-text-primary">Start with the server</span></label>
             </div>
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Environment (one KEY=value per line)</label>
-              <textarea rows={3} spellCheck={false} value={form.env} onChange={set('env')} placeholder="APP_ENV=production" className="w-full rounded-md border-[1.5px] border-surface-border bg-field p-3 font-mono text-xs outline-none focus:border-primary" />
+              <label className="font-mono text-[11px] text-text-tertiary">Environment (one KEY=value per line)</label>
+              <textarea rows={3} spellCheck={false} value={form.env} onChange={set('env')} placeholder="APP_ENV=production" className="w-full rounded-md border border-surface-border bg-field p-3 font-mono text-xs outline-none focus:border-primary" />
             </div>
             <p className="flex items-start gap-2 rounded-md bg-surface-hover p-3 text-xs text-text-secondary"><Info size={14} className="mt-0.5 shrink-0" />Supervisor cannot check the command in advance: if it fails to start the program shows FATAL, and its Logs tell you why. Output is written to /var/log/supervisor/{form.name || '<name>'}.out.log and .err.log.</p>
             <div className="flex justify-end gap-2">
@@ -180,11 +180,11 @@ function Supervisor() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="inline-flex overflow-hidden rounded-md border border-surface-border">
-                {['stdout', 'stderr'].map((s) => <button key={s} onClick={() => setLogs({ ...logs, stream: s })} aria-pressed={logs.stream === s} className={cn('h-[34px] px-4 text-[13px] font-medium', logs.stream === s ? 'bg-primary text-white' : 'bg-surface-card text-text-secondary hover:bg-surface-hover')}>{s}</button>)}
+                {['stdout', 'stderr'].map((s) => <button key={s} onClick={() => setLogs({ ...logs, stream: s })} aria-pressed={logs.stream === s} className={cn('h-[34px] px-4 text-[13px] font-medium', logs.stream === s ? 'bg-primary text-on-primary' : 'bg-surface-card text-text-secondary hover:bg-surface-hover')}>{s}</button>)}
               </div>
               <Button variant="secondary" onClick={() => logQ.refetch()}><RefreshCw size={14} className={logQ.isFetching ? 'animate-spin' : ''} />Refresh</Button>
             </div>
-            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#0b0f14] p-3 font-mono text-xs leading-5 text-slate-300">
+            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#14130f] p-3 font-mono text-xs leading-5 text-slate-300">
               {logQ.isError ? errMsg(logQ.error) : (logQ.data?.data?.log || '(empty)')}
             </pre>
             <p className="text-[11px] text-text-tertiary">The last 20 KB · refreshes every 4 s.</p>

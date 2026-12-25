@@ -7,10 +7,10 @@ import { cn } from '../../utils/cn'
 import * as api from '../../api/websites'
 
 function StepIcon({ status }) {
-  if (status === 'done') return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success text-white"><Check size={14} strokeWidth={3} /></span>
-  if (status === 'warn') return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-warning text-white"><TriangleAlert size={13} /></span>
-  if (status === 'failed') return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger text-white"><X size={14} strokeWidth={3} /></span>
-  if (status === 'running') return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-primary"><LoaderCircle size={15} className="animate-spin" /></span>
+  if (status === 'done') return <span className="flex h-6 w-6 items-center justify-center bg-success text-white"><Check size={14} strokeWidth={3} /></span>
+  if (status === 'warn') return <span className="flex h-6 w-6 items-center justify-center bg-warning text-white"><TriangleAlert size={13} /></span>
+  if (status === 'failed') return <span className="flex h-6 w-6 items-center justify-center bg-danger text-white"><X size={14} strokeWidth={3} /></span>
+  if (status === 'running') return <span className="flex h-6 w-6 items-center justify-center bg-primary/15 text-primary"><LoaderCircle size={15} className="animate-spin" /></span>
   return <span className="flex h-6 w-6 items-center justify-center text-text-tertiary"><Circle size={14} /></span>
 }
 
@@ -65,9 +65,9 @@ function SslProgress({ target, onClose, onFinished, onRetry }) {
             </span>
             <span className="font-mono text-text-tertiary">{percent}%{p ? ` · ${p.elapsed_seconds}s` : ''}</span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-surface-hover" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-2.5 overflow-hidden bg-surface-hover" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
             <div
-              className={cn('h-full rounded-full transition-[width] duration-500', failed ? 'bg-danger' : done ? 'bg-success' : 'bg-primary', running && 'animate-pulse')}
+              className={cn('h-full transition-[width] duration-500', failed ? 'bg-danger' : done ? 'bg-success' : 'bg-primary', running && 'animate-pulse')}
               style={{ width: `${Math.max(percent, 2)}%` }}
             />
           </div>
@@ -100,7 +100,7 @@ function SslProgress({ target, onClose, onFinished, onRetry }) {
 
         <details className="group" open={failed}>
           <summary className="cursor-pointer text-xs font-medium text-text-secondary hover:text-text-primary">Installation log</summary>
-          <pre ref={logRef} className="mt-2 max-h-48 overflow-auto rounded-md bg-[#0b0f14] p-3 font-mono text-[11px] leading-5 text-slate-300">
+          <pre ref={logRef} className="mt-2 max-h-48 overflow-auto rounded-md bg-[#14130f] p-3 font-mono text-[11px] leading-5 text-slate-300">
             {(p?.log || []).length ? p.log.map((l, i) => <div key={i} className={/^WARNING|failed|error/i.test(l) ? 'text-warning' : undefined}>{l}</div>) : 'Waiting…'}
           </pre>
         </details>

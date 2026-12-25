@@ -216,7 +216,7 @@ function FileManager() {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
               placeholder="Search name…"
-              className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary"
+              className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-8 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary"
             />
             {query && <button className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button>}
           </div>
@@ -245,7 +245,7 @@ function FileManager() {
           <p className="p-6 text-sm text-danger">{errMsg(error)}</p>
         ) : (
           <table className="w-full text-sm">
-            <thead className="border-b border-surface-border text-left text-xs uppercase text-text-secondary">
+            <thead className="border-b border-surface-border text-left font-mono text-[11px] text-text-tertiary">
               <tr>
                 <th className="w-8 p-2"><input type="checkbox" checked={entries.length > 0 && selected.length === entries.length} onChange={(e) => setSelected(e.target.checked ? entries.map((x) => x.path) : [])} /></th>
                 <th className="p-2">Name</th><th className="p-2">Size</th><th className="p-2">Mode</th><th className="p-2">Owner</th><th className="whitespace-nowrap p-2">Modified</th><th className="w-0 p-0" />
@@ -334,7 +334,7 @@ function FileManager() {
 
       <Modal open={!!editor} onClose={closeEditor} size="xl" title={<span className="flex items-center gap-2 font-mono text-sm">{editor?.path}{dirty && <span className="h-2 w-2 rounded-full bg-warning" title="Unsaved changes" />}</span>}>
         {editor?.image && (
-          <div className="flex max-h-[70vh] items-center justify-center overflow-auto rounded-md bg-[#1e1f22] p-4">
+          <div className="flex max-h-[70vh] items-center justify-center overflow-auto rounded-md bg-[#14130f] p-4">
             <img src={api.downloadURL(editor.path)} alt={editor.path} className="max-h-[64vh] max-w-full object-contain" />
           </div>
         )}

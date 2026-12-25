@@ -63,7 +63,7 @@ function AppCard({ app, onInstall, onRemove, onControl, onUpdate, onOpenDatabase
       {app.multi && app.installed && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {app.versions.filter((v) => v.installed).map((v) => (
-            <span key={v.label} className="inline-flex items-center gap-1 rounded-full bg-surface-hover py-0.5 pl-2 pr-0.5 font-mono text-[11px] text-text-secondary">
+            <span key={v.label} className="inline-flex items-center gap-1 bg-surface-hover py-0.5 pl-2 pr-0.5 font-mono text-[11px] text-text-secondary">
               <span className={cn('h-1.5 w-1.5 rounded-full', v.running ? 'bg-success' : 'bg-text-tertiary')} />{v.label}
               {!working && (
                 <button
@@ -71,7 +71,7 @@ function AppCard({ app, onInstall, onRemove, onControl, onUpdate, onOpenDatabase
                   disabled={pending}
                   title={v.running ? `Stop PHP ${v.label}` : `Start PHP ${v.label}`}
                   onClick={() => onControl(app, v.running ? 'stop' : 'start', v.label)}
-                  className="flex h-5 w-5 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-surface-border disabled:opacity-50"
+                  className="flex h-5 w-5 items-center justify-center text-text-secondary transition-colors hover:bg-surface-border disabled:opacity-50"
                 >
                   {v.running ? <Square size={10} /> : <Play size={10} />}
                 </button>
@@ -177,7 +177,7 @@ function InstallDialog({ app, loading, onClose, onConfirm }) {
           <p className="text-xs leading-5 text-text-secondary">Installed from your server's own package repository (apt).</p>
         )}
         <div>
-          <span className="mb-1 block text-xs font-medium uppercase tracking-wide text-text-tertiary">Packages</span>
+          <span className="mb-1 block font-mono text-[11px] text-text-tertiary">Packages</span>
           <Chips items={packages} />
         </div>
         <p className="text-xs leading-5 text-text-secondary">This can take a few minutes{app.has_service ? ', and the service is started and enabled at boot' : ''}. You can leave this page while it runs.</p>
@@ -331,8 +331,8 @@ function AppStore() {
           </div>
         </div>
         <div className="flex gap-6 text-center">
-          <div><p className="text-xl font-semibold text-text-primary">{installedCount}<span className="text-sm font-normal text-text-tertiary"> / {apps.length}</span></p><p className="text-[11px] uppercase tracking-wide text-text-tertiary">Installed</p></div>
-          <div><p className="text-xl font-semibold text-success">{runningCount}</p><p className="text-[11px] uppercase tracking-wide text-text-tertiary">Running</p></div>
+          <div><p className="text-xl font-semibold text-text-primary">{installedCount}<span className="text-sm font-normal text-text-tertiary"> / {apps.length}</span></p><p className="font-mono text-[11px] text-text-tertiary">Installed</p></div>
+          <div><p className="text-xl font-semibold text-success">{runningCount}</p><p className="font-mono text-[11px] text-text-tertiary">Running</p></div>
         </div>
       </div>
 
@@ -343,12 +343,12 @@ function AppStore() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search apps…"
-            className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-9 pr-3 text-sm text-text-primary outline-none transition-colors focus:border-primary"
+            className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-9 pr-3 text-sm text-text-primary outline-none transition-colors focus:border-primary"
           />
         </div>
         <div className="inline-flex rounded-md border border-surface-border bg-surface-card p-0.5">
           {STATUS.map(([k, label]) => (
-            <button key={k} onClick={() => setStatus(k)} className={cn('h-8 rounded-[8px] px-3 text-[13px] font-medium transition-colors', status === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}>{label}</button>
+            <button key={k} onClick={() => setStatus(k)} className={cn('h-8 px-3 text-[13px] font-medium transition-colors', status === k ? 'bg-primary text-on-primary' : 'text-text-secondary hover:bg-surface-hover')}>{label}</button>
           ))}
         </div>
       </div>
@@ -358,7 +358,7 @@ function AppStore() {
           <button
             key={c}
             onClick={() => setCategory(c)}
-            className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', category === c ? 'border-primary bg-primary/10 text-primary' : 'border-surface-border bg-surface-card text-text-secondary hover:border-surface-border-hover')}
+            className={cn('border px-3 py-1 text-xs font-medium transition-colors', category === c ? 'border-primary bg-primary/10 text-primary' : 'border-surface-border bg-surface-card text-text-secondary hover:border-surface-border-hover')}
           >
             {c}<span className="ml-1.5 text-text-tertiary">{counts[c] || 0}</span>
           </button>

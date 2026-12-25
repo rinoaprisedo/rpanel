@@ -182,16 +182,16 @@ function Websites() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative w-full max-w-xs">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search domain…" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-9 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search domain…" className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-9 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
               {q && <button onClick={() => setQ('')} aria-label="Clear" className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"><X size={14} /></button>}
             </div>
             <div className="inline-flex flex-wrap rounded-md border border-surface-border bg-surface-card p-0.5">
               {[['all', 'All'], ['running', 'Running'], ['stopped', 'Stopped'], ['static', 'Static'], ['php', 'PHP'], ['proxy', 'Proxy']].map(([k, label]) => (
-                <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn('h-8 rounded-[8px] px-3 text-[13px] font-medium transition-colors', filter === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}>{label}</button>
+                <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn('h-8 px-3 text-[13px] font-medium transition-colors', filter === k ? 'bg-primary text-on-primary' : 'text-text-secondary hover:bg-surface-hover')}>{label}</button>
               ))}
             </div>
             {masterGroups.length > 0 && (
-              <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Filter by group" className="h-[38px] rounded-md border-[1.5px] border-surface-border bg-field px-3 text-sm text-text-primary outline-none focus:border-primary">
+              <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)} aria-label="Filter by group" className="h-[38px] rounded-md border border-surface-border bg-field px-3 text-sm text-text-primary outline-none focus:border-primary">
                 <option value="">All groups</option>
                 {masterGroups.map((g) => <option key={g.uuid} value={g.uuid}>{g.name}</option>)}
                 <option value="__none">Ungrouped</option>
@@ -199,7 +199,7 @@ function Websites() {
             )}
             <div className="ml-auto inline-flex rounded-md border border-surface-border bg-surface-card p-0.5" role="group" aria-label="View">
               {[['grid', 'Grid view', LayoutGrid], ['list', 'List view', List]].map(([k, label, Icon]) => (
-                <button key={k} onClick={() => setView(k)} aria-pressed={view === k} aria-label={label} title={label} className={cn('flex h-8 w-8 items-center justify-center rounded-[8px] transition-colors', view === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}><Icon size={15} /></button>
+                <button key={k} onClick={() => setView(k)} aria-pressed={view === k} aria-label={label} title={label} className={cn('flex h-8 w-8 items-center justify-center transition-colors', view === k ? 'bg-primary text-on-primary' : 'text-text-secondary hover:bg-surface-hover')}><Icon size={15} /></button>
               ))}
             </div>
           </div>
@@ -210,7 +210,7 @@ function Websites() {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-48 w-full" />)}</div>
       ) : sites.length === 0 ? (
         <div className="rounded-lg border border-dashed border-surface-border-hover px-6 py-14 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary"><Globe size={22} /></span>
+          <span className="mx-auto flex h-12 w-12 items-center justify-center bg-primary/10 text-primary"><Globe size={22} /></span>
           <p className="mt-3 text-sm font-semibold text-text-primary">No websites yet</p>
           <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-text-secondary">Host a static site, a PHP app or put a reverse proxy in front of a service. Nginx config and HTTPS are handled for you.</p>
           <Button className="mt-4" onClick={() => setForm({ ...emptyForm, php_version: env?.php_versions?.[0] || '' })}><Plus size={14} />Add your first website</Button>
@@ -222,9 +222,9 @@ function Websites() {
           {groups.map((g) => (
             <section key={g.key}>
               {g.title && (
-                <h2 className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[.08em] text-text-secondary">
+                <h2 className="mb-2 flex items-center gap-2 font-mono text-[11px] text-text-tertiary">
                   <span className="h-2 w-2 rounded-full bg-text-tertiary" style={g.color ? { backgroundColor: g.color } : undefined} />{g.title}
-                  <span className="rounded-full bg-surface-hover px-1.5 py-px text-[11px] font-medium normal-case tracking-normal text-text-secondary">{g.sites.length}</span>
+                  <span className="bg-surface-hover px-1.5 py-px text-[11px] font-medium normal-case tracking-normal text-text-secondary">{g.sites.length}</span>
                 </h2>
               )}
               <div className={view === 'list' ? 'space-y-2' : 'grid gap-3 md:grid-cols-2 xl:grid-cols-3'}>
@@ -254,10 +254,10 @@ function Websites() {
           <form onSubmit={submit} className="space-y-4">
             <Input label="Domain" placeholder="example.com" value={form.domain} onChange={set('domain')} autoFocus />
             <div>
-              <span className="mb-1 block text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Type</span>
+              <span className="mb-1 block font-mono text-[11px] text-text-tertiary">Type</span>
               <div className="grid grid-cols-3 gap-2">
                 {Object.entries(TYPES).map(([k, T]) => (
-                  <button type="button" key={k} onClick={() => setForm({ ...form, type: k })} aria-pressed={form.type === k} className={cn('flex flex-col items-start gap-1.5 rounded-lg border-[1.5px] p-3 text-left transition-colors', form.type === k ? 'border-primary bg-primary/5' : 'border-surface-border hover:border-surface-border-hover')}>
+                  <button type="button" key={k} onClick={() => setForm({ ...form, type: k })} aria-pressed={form.type === k} className={cn('flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors', form.type === k ? 'border-primary bg-primary/5' : 'border-surface-border hover:border-surface-border-hover')}>
                     <span className="flex h-8 w-8 items-center justify-center rounded-md" style={{ backgroundColor: `${T.color}22`, color: T.color }}><T.icon size={16} /></span>
                     <span className="text-[13px] font-semibold text-text-primary">{T.label}</span>
                     <span className="text-[11px] leading-4 text-text-tertiary">{T.desc}</span>
@@ -322,7 +322,7 @@ function Websites() {
               <Button variant={logs.type === 'access' ? 'primary' : 'secondary'} onClick={() => openLogs(logs.site, 'access')}>Access</Button>
               <Button variant="secondary" onClick={() => openLogs(logs.site, logs.type)}>Refresh</Button>
             </div>
-            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#1e1f22] p-3 font-mono text-xs text-[#d4d4d4]">{logs.text || '(empty)'}</pre>
+            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#14130f] p-3 font-mono text-xs text-[#d4d4d4]">{logs.text || '(empty)'}</pre>
           </div>
         )}
       </Modal>

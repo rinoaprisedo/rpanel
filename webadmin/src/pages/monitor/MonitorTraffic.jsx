@@ -77,7 +77,7 @@ function MonitorTraffic() {
           <h1 className="text-lg font-semibold text-text-primary">Traffic</h1>
           <p className="text-xs text-text-tertiary">Visits to your websites, read from the nginx access logs{t.truncated ? ' (very large logs: newest part only)' : ''}</p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-surface-border bg-surface-card px-3 py-1.5 text-xs text-text-secondary" title="Requests in the last 5 minutes">
+        <div className="inline-flex items-center gap-2 border border-surface-border bg-surface-card px-3 py-1.5 text-xs text-text-secondary" title="Requests in the last 5 minutes">
           <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-success" /></span>
           <Radio size={13} className="text-text-tertiary" />
           <b className="font-semibold text-text-primary tabular-nums">{t.live.per_min.toFixed(1)}</b> req/min · <b className="font-semibold text-text-primary tabular-nums">{t.live.visitors}</b> visitor{t.live.visitors === 1 ? '' : 's'} in the last 5 min

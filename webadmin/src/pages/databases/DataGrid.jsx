@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { cn } from '../../utils/cn'
 
 export function Cell({ v }) {
-  if (v === null || v === undefined) return <span className="rounded bg-surface-hover px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-tertiary">null</span>
+  if (v === null || v === undefined) return <span className="rounded bg-surface-hover px-1.5 py-0.5 font-mono text-[11px] text-text-tertiary">null</span>
   if (typeof v === 'boolean') return <span className={v ? 'text-success' : 'text-danger'}>{String(v)}</span>
   const str = String(v)
   return (

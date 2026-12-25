@@ -23,9 +23,9 @@ const errMsg = (e) => e.response?.data?.message || 'Operation failed'
 const kindTitle = { check: 'Checking for updates', security: 'Installing security updates', all: 'Installing all updates' }
 
 function StepIcon({ status }) {
-  if (status === 'done') return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-success text-white"><Check size={14} strokeWidth={3} /></span>
-  if (status === 'failed') return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-danger text-white"><X size={14} strokeWidth={3} /></span>
-  if (status === 'running') return <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/15 text-primary"><LoaderCircle size={15} className="animate-spin" /></span>
+  if (status === 'done') return <span className="flex h-6 w-6 items-center justify-center bg-success text-white"><Check size={14} strokeWidth={3} /></span>
+  if (status === 'failed') return <span className="flex h-6 w-6 items-center justify-center bg-danger text-white"><X size={14} strokeWidth={3} /></span>
+  if (status === 'running') return <span className="flex h-6 w-6 items-center justify-center bg-primary/15 text-primary"><LoaderCircle size={15} className="animate-spin" /></span>
   return <span className="flex h-6 w-6 items-center justify-center text-text-tertiary"><Circle size={14} /></span>
 }
 
@@ -59,8 +59,8 @@ function JobDialog({ open, onClose, onFinished }) {
             </span>
             <span className="font-mono text-text-tertiary">{percent}%{p ? ` · ${p.elapsed_seconds}s` : ''}</span>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-surface-hover" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
-            <div className={cn('h-full rounded-full transition-[width] duration-500', failed ? 'bg-danger' : done ? 'bg-success' : 'bg-primary', running && 'animate-pulse')} style={{ width: `${Math.max(percent, 2)}%` }} />
+          <div className="h-2.5 overflow-hidden bg-surface-hover" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+            <div className={cn('h-full transition-[width] duration-500', failed ? 'bg-danger' : done ? 'bg-success' : 'bg-primary', running && 'animate-pulse')} style={{ width: `${Math.max(percent, 2)}%` }} />
           </div>
         </div>
         <ol className="space-y-2.5">
@@ -82,7 +82,7 @@ function JobDialog({ open, onClose, onFinished }) {
         )}
         <details open={failed}>
           <summary className="cursor-pointer text-xs font-medium text-text-secondary hover:text-text-primary">Output log</summary>
-          <pre ref={logRef} className="mt-2 max-h-56 overflow-auto rounded-md bg-[#0b0f14] p-3 font-mono text-[11px] leading-5 text-slate-300">
+          <pre ref={logRef} className="mt-2 max-h-56 overflow-auto rounded-md bg-[#14130f] p-3 font-mono text-[11px] leading-5 text-slate-300">
             {(p?.log || []).length ? p.log.map((l, i) => <div key={i} className={/^(E:|W:)|error|failed/i.test(l) ? 'text-warning' : undefined}>{l}</div>) : 'Waiting…'}
           </pre>
         </details>
@@ -184,7 +184,7 @@ function SystemUpdates() {
     <div className="space-y-5">
       <section className={cn('flex flex-wrap items-center justify-between gap-5 rounded-xl border p-5', upToDate ? 'border-success/30 bg-success-bg' : st.security ? 'border-warning/40 bg-warning-bg' : 'border-surface-border bg-surface-card')}>
         <div className="flex items-center gap-4">
-          <span className={cn('flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-md', upToDate ? 'bg-success' : st.security ? 'bg-warning' : 'bg-primary')}>
+          <span className={cn('flex h-14 w-14 items-center justify-center rounded-2xl', upToDate ? 'bg-success text-white' : st.security ? 'bg-warning text-white' : 'bg-primary text-on-primary')}>
             {upToDate ? <ShieldCheck size={28} /> : <ShieldAlert size={28} />}
           </span>
           <div>
@@ -243,7 +243,7 @@ function SystemUpdates() {
             <div className="flex flex-wrap items-center gap-3">
               <div className="inline-flex rounded-md border border-surface-border bg-surface-card p-0.5">
                 {[['all', `All (${st.total})`], ['security', `Security (${st.security})`]].map(([k, l]) => (
-                  <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn('h-8 rounded-[8px] px-3 text-[13px] font-medium transition-colors', filter === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}>{l}</button>
+                  <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k} className={cn('h-8 px-3 text-[13px] font-medium transition-colors', filter === k ? 'bg-primary text-on-primary' : 'text-text-secondary hover:bg-surface-hover')}>{l}</button>
                 ))}
               </div>
               <div className="relative w-56">
@@ -255,7 +255,7 @@ function SystemUpdates() {
           <div className="overflow-hidden rounded-xl border border-surface-border bg-surface-card">
             <div className="max-h-[480px] overflow-auto">
               <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-surface-hover text-left text-xs uppercase tracking-wide text-text-secondary">
+                <thead className="sticky top-0 bg-surface-hover text-left font-mono text-[11px] text-text-tertiary">
                   <tr><th className="px-4 py-2.5 font-medium">Package</th><th className="px-4 py-2.5 font-medium">Version</th><th className="px-4 py-2.5 font-medium" /></tr>
                 </thead>
                 <tbody className="divide-y divide-surface-border">

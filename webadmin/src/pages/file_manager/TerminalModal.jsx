@@ -96,7 +96,7 @@ function TerminalModal({ cwd, onClose }) {
           <div className="relative border-b border-surface-border p-2">
             <Search size={14} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-tertiary" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search templates…"
-              className="h-8 w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+              className="h-8 w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
           </div>
           <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2">
             {isLoading && <Skeleton className="h-20 w-full" />}
@@ -106,7 +106,7 @@ function TerminalModal({ cwd, onClose }) {
                 {t.description && <div className="truncate text-xs text-text-secondary">{t.description}</div>}
                 <pre className="mt-1.5 max-h-16 overflow-hidden whitespace-pre-wrap break-all rounded-md bg-[#14130f] px-2 py-1 font-mono text-[11px] leading-snug text-gray-300">{t.command}</pre>
                 <div className="mt-2 flex gap-2">
-                  <button onClick={() => send(t.command, true)} disabled={status !== 'connected'} className="flex flex-1 items-center justify-center gap-1 rounded-md bg-primary px-2 py-1 text-xs font-medium text-white disabled:opacity-40"><Play size={12} />Run</button>
+                  <button onClick={() => send(t.command, true)} disabled={status !== 'connected'} className="flex flex-1 items-center justify-center gap-1 rounded-md bg-primary px-2 py-1 text-xs font-medium text-on-primary disabled:opacity-40"><Play size={12} />Run</button>
                   <button onClick={() => send(t.command, false)} disabled={status !== 'connected'} title="Type into the terminal without pressing Enter" className="flex flex-1 items-center justify-center gap-1 rounded-md border border-surface-border px-2 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:opacity-40"><CornerDownLeft size={12} />Insert</button>
                 </div>
               </div>

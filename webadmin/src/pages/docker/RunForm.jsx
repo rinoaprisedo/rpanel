@@ -27,8 +27,8 @@ export function runPayload(f) {
   }
 }
 
-const labelCls = 'text-xs font-medium uppercase tracking-[.05em] text-text-secondary'
-const fieldCls = 'w-full rounded-md border-[1.5px] border-surface-border bg-field p-3 font-mono text-xs outline-none focus:border-primary'
+const labelCls = 'font-mono text-[11px] text-text-tertiary'
+const fieldCls = 'w-full rounded-md border border-surface-border bg-field p-3 font-mono text-xs outline-none focus:border-primary'
 
 function Row({ label, children }) {
   return (
@@ -41,10 +41,10 @@ function Row({ label, children }) {
 
 function Seg({ value, options, onChange }) {
   return (
-    <div className="inline-flex overflow-hidden rounded-md border-[1.5px] border-surface-border">
+    <div className="inline-flex overflow-hidden rounded-md border border-surface-border">
       {options.map(([v, l]) => (
         <button key={String(v)} type="button" onClick={() => onChange(v)}
-          className={cn('h-9 px-4 text-sm transition-colors', value === v ? 'bg-primary text-white' : 'bg-field text-text-secondary hover:text-text-primary')}>{l}</button>
+          className={cn('h-9 px-4 text-sm transition-colors', value === v ? 'bg-primary text-on-primary' : 'bg-field text-text-secondary hover:text-text-primary')}>{l}</button>
       ))}
     </div>
   )
@@ -53,7 +53,7 @@ function Seg({ value, options, onChange }) {
 function Check({ label, checked, onChange }) {
   return (
     <label className="flex cursor-pointer items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="accent-[var(--color-primary,#e5484d)]" />{label}
+      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="accent-primary" />{label}
     </label>
   )
 }
@@ -61,8 +61,8 @@ function Check({ label, checked, onChange }) {
 function Limit({ value, max, unit, onChange }) {
   return (
     <div className="flex items-center gap-3">
-      <input type="range" min={0} max={max} step={unit === 'Cores' ? 0.5 : 64} value={value} onChange={(e) => onChange(e.target.value)} className="flex-1 accent-[var(--color-primary,#e5484d)]" />
-      <input type="number" min={0} step="any" value={value} onChange={(e) => onChange(e.target.value)} className="h-9 w-24 rounded-md border-[1.5px] border-surface-border bg-field px-2 text-sm outline-none focus:border-primary" />
+      <input type="range" min={0} max={max} step={unit === 'Cores' ? 0.5 : 64} value={value} onChange={(e) => onChange(e.target.value)} className="flex-1 accent-primary" />
+      <input type="number" min={0} step="any" value={value} onChange={(e) => onChange(e.target.value)} className="h-9 w-24 rounded-md border border-surface-border bg-field px-2 text-sm outline-none focus:border-primary" />
       <span className="w-12 text-xs text-text-secondary">{unit}</span>
     </div>
   )
@@ -108,7 +108,7 @@ function RunForm({ form, setForm, images, volumes, onSubmit, onCancel, pending }
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {restartOpts.map(([v, l]) => (
             <label key={v} className="flex cursor-pointer items-center gap-2 text-sm">
-              <input type="radio" name="restart" checked={policy === v} onChange={() => set({ restart: v })} className="accent-[var(--color-primary,#e5484d)]" />{l}
+              <input type="radio" name="restart" checked={policy === v} onChange={() => set({ restart: v })} className="accent-primary" />{l}
             </label>
           ))}
         </div>

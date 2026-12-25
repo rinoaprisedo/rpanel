@@ -26,7 +26,7 @@ function ImageLightbox({ images, index = 0, onClose }) {
     e.stopPropagation()
     setCurrent((i) => (i + d + count) % count)
   }
-  const navBtn = 'absolute top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20'
+  const navBtn = 'absolute top-1/2 -translate-y-1/2 bg-white/10 p-2.5 text-white hover:bg-white/20'
 
   return createPortal(
     // React events bubble through portals to the opener's ancestors (e.g. a

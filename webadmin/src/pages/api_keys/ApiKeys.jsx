@@ -114,7 +114,7 @@ function ApiKeys() {
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); (form.uuid ? update : create).mutate(form) }}>
             <Input label="Name" placeholder="Vibecoder on my Mac" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
             <div className="space-y-2">
-              <label className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Scopes</label>
+              <label className="font-mono text-[11px] text-text-tertiary">Scopes</label>
               {Object.entries(SCOPES).map(([s, [title, hint]]) => (
                 <label key={s} className="flex cursor-pointer items-start gap-3 rounded-lg border border-surface-border p-3 hover:bg-surface-hover">
                   <input type="checkbox" className="mt-1" checked={form.scopes.includes(s)} onChange={() => toggleScope(s)} />
@@ -123,7 +123,7 @@ function ApiKeys() {
               ))}
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Folders this key can use</label>
+              <label className="font-mono text-[11px] text-text-tertiary">Folders this key can use</label>
               <p className="text-xs text-text-secondary">Besides the deploy folders, the key can upload to, load from and run compose in these folders only.</p>
               {form.allowed_dirs.length > 0 && (
                 <ul className="space-y-1.5">

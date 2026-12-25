@@ -186,7 +186,7 @@ function Terminal() {
         <div className="relative border-b border-surface-border p-3">
           <Search size={14} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-text-tertiary" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search templates…"
-            className="h-9 w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+            className="h-9 w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
         </div>
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
           {isLoading && <Skeleton className="h-24 w-full" />}
@@ -204,7 +204,7 @@ function Terminal() {
               </div>
               <pre className="mt-2 max-h-20 overflow-hidden whitespace-pre-wrap break-all rounded-md bg-[#14130f] px-2 py-1.5 font-mono text-[11px] leading-snug text-gray-300">{t.command}</pre>
               <div className="mt-2 flex gap-2">
-                <button onClick={() => send(t.command, true)} disabled={status !== 'connected'} className="flex flex-1 items-center justify-center gap-1 rounded-md bg-primary px-2 py-1.5 text-xs font-medium text-white disabled:opacity-40"><Play size={12} />Run</button>
+                <button onClick={() => send(t.command, true)} disabled={status !== 'connected'} className="flex flex-1 items-center justify-center gap-1 rounded-md bg-primary px-2 py-1.5 text-xs font-medium text-on-primary disabled:opacity-40"><Play size={12} />Run</button>
                 <button onClick={() => send(t.command, false)} disabled={status !== 'connected'} title="Type into the terminal without pressing Enter" className="flex flex-1 items-center justify-center gap-1 rounded-md border border-surface-border px-2 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover disabled:opacity-40"><CornerDownLeft size={12} />Insert</button>
               </div>
             </div>
@@ -221,9 +221,9 @@ function Terminal() {
             <Input label="Name" placeholder="Disk usage" maxLength={100} value={form.name} onChange={set('name')} />
             <Input label="Description (optional)" placeholder="Show free space per mount" maxLength={255} value={form.description} onChange={set('description')} />
             <div className="flex flex-col gap-1">
-              <label className="text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Command</label>
+              <label className="font-mono text-[11px] text-text-tertiary">Command</label>
               <textarea rows={6} spellCheck={false} placeholder="df -h" value={form.command} onChange={set('command')}
-                className="w-full rounded-md border-[1.5px] border-surface-border bg-field p-3 font-mono text-xs outline-none focus:border-primary" />
+                className="w-full rounded-md border border-surface-border bg-field p-3 font-mono text-xs outline-none focus:border-primary" />
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="secondary" onClick={() => setForm(null)}>Cancel</Button>

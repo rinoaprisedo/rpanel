@@ -55,7 +55,7 @@ function Mini({ label, value, sub, pct, tone }) {
   return (
     <div className="min-w-0 flex-1 rounded-md bg-surface-hover/50 px-2.5 py-2">
       <div className="flex items-baseline justify-between gap-2 text-[11px]"><span className="font-semibold uppercase tracking-[.06em] text-text-tertiary">{label}</span><span className="truncate font-mono text-xs font-semibold text-text-primary">{value}</span></div>
-      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-surface-border"><div className={cn('h-full rounded-full transition-[width] duration-500', tone)} style={{ width: `${Math.max(pct > 0 ? 3 : 0, Math.min(100, pct))}%` }} /></div>
+      <div className="mt-1.5 h-1 overflow-hidden bg-surface-border"><div className={cn('h-full transition-[width] duration-500', tone)} style={{ width: `${Math.max(pct > 0 ? 3 : 0, Math.min(100, pct))}%` }} /></div>
       <p className="mt-1 truncate text-[11px] text-text-tertiary">{sub}</p>
     </div>
   )
@@ -166,11 +166,11 @@ function Groups() {
         <div className="flex items-center gap-2">
           <div className="relative w-64 max-w-full">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search groups, sites, containers…" aria-label="Search" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-9 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search groups, sites, containers…" aria-label="Search" className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-9 pr-8 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
             {q && <button onClick={() => setQ('')} aria-label="Clear" className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"><X size={14} /></button>}
           </div>
           <div className="relative shrink-0">
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort groups" className="h-[38px] appearance-none rounded-md border-[1.5px] border-surface-border bg-field pl-3 pr-9 text-sm text-text-primary outline-none focus:border-primary">
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort groups" className="h-[38px] appearance-none rounded-md border border-surface-border bg-field pl-3 pr-9 text-sm text-text-primary outline-none focus:border-primary">
               {SORTS.map(([k, label]) => <option key={k} value={k}>Sort: {label}</option>)}
             </select>
             <ChevronDown size={16} strokeWidth={1.7} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
@@ -234,7 +234,7 @@ function Groups() {
                       ['Cron jobs', Clock, crons.map((j) => ({ key: j.uuid, kind: 'cron', ref: j.uuid, name: j.name, job: j }))],
                     ].map(([label, Icon, items]) => (
                       <div key={label}>
-                        <p className="mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.06em] text-text-tertiary"><Icon size={12} />{label}</p>
+                        <p className="mb-1 flex items-center gap-1.5 font-mono text-[11px] text-text-tertiary"><Icon size={12} />{label}</p>
                         {items.length === 0 ? <p className="text-xs text-text-tertiary">None</p> : (
                           <ul className="space-y-1">
                             {items.map((it) => {
@@ -309,7 +309,7 @@ function Groups() {
             <Input label="Name" placeholder="e.g. Client project" value={form.name} maxLength={60} onChange={(e) => setForm({ ...form, name: e.target.value })} autoFocus />
             <Input label="Note (optional)" value={form.note} maxLength={255} onChange={(e) => setForm({ ...form, note: e.target.value })} />
             <div>
-              <span className="mb-1 block text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Color</span>
+              <span className="mb-1 block font-mono text-[11px] text-text-tertiary">Color</span>
               <div className="flex flex-wrap gap-2">
                 {COLORS.map((c) => (
                   <button type="button" key={c} onClick={() => setForm({ ...form, color: c })} aria-label={c} aria-pressed={form.color === c} className={cn('h-7 w-7 rounded-full border-2 transition-transform', form.color === c ? 'scale-110 border-text-primary' : 'border-transparent')} style={{ backgroundColor: c }} />
@@ -330,7 +330,7 @@ function Groups() {
         {logs && (
           <div className="space-y-3">
             <Button variant="secondary" onClick={() => logs.reload()}>Refresh</Button>
-            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#1a1917] p-3 font-mono text-xs text-gray-200">{logs.text || '(empty)'}</pre>
+            <pre className="h-[55vh] overflow-auto whitespace-pre-wrap break-all rounded-md bg-[#14130f] p-3 font-mono text-xs text-gray-200">{logs.text || '(empty)'}</pre>
           </div>
         )}
       </Modal>

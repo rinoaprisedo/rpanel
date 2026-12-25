@@ -24,7 +24,7 @@ class ErrorBoundary extends Component {
           <p className="max-w-md text-sm text-text-secondary">{this.state.error.message}</p>
           <button
             onClick={() => window.location.reload()}
-            className="mt-2 h-[38px] rounded-md bg-primary px-4 text-[13px] font-medium text-white hover:opacity-[.88]"
+            className="mt-2 h-[38px] rounded-md bg-primary px-4 text-[13px] font-medium text-on-primary hover:opacity-[.88]"
           >
             Reload page
           </button>

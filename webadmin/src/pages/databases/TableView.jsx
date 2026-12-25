@@ -64,7 +64,7 @@ function TableView({ sid, db, table, onBack, onDropped }) {
           <button onClick={onBack} className="text-text-secondary hover:text-primary">{db}</button>
           <span className="text-text-tertiary">/</span>
           <span className="flex items-center gap-1.5 font-semibold text-text-primary"><Table2 size={15} className="text-primary" />{table}</span>
-          {d && <span className="rounded-full bg-surface-hover px-2 py-0.5 text-[11px] text-text-secondary">{total.toLocaleString()} rows</span>}
+          {d && <span className="bg-surface-hover px-2 py-0.5 text-[11px] text-text-secondary">{total.toLocaleString()} rows</span>}
         </div>
         <div className="flex gap-2">
           {canCreate('databases') && <Button onClick={() => setForm({})}><Plus size={14} />Insert row</Button>}
@@ -88,7 +88,7 @@ function TableView({ sid, db, table, onBack, onDropped }) {
       ) : view === 'Structure' ? (
         <div className="overflow-x-auto rounded-lg border border-surface-border bg-surface-card">
           <table className="w-full text-sm">
-            <thead className="border-b border-surface-border text-left text-xs uppercase text-text-secondary">
+            <thead className="border-b border-surface-border text-left font-mono text-[11px] text-text-tertiary">
               <tr><th className="p-3">Column</th><th className="p-3">Type</th><th className="p-3">Null</th><th className="p-3">Default</th><th className="p-3">Extra</th></tr>
             </thead>
             <tbody>
@@ -109,7 +109,7 @@ function TableView({ sid, db, table, onBack, onDropped }) {
           <div className="relative max-w-sm">
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
             <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(0) }} placeholder="Search in all columns…"
-              className="h-9 w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+              className="h-9 w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
           </div>
           <div className={cn(isFetching && 'opacity-70 transition-opacity')}>
             <DataGrid

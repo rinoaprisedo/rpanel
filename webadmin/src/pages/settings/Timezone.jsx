@@ -43,7 +43,7 @@ function Timezone() {
           <p className="mt-0.5 text-text-secondary">Server time: {fmt(info.now, info.timezone)}</p>
         </div>
       </div>
-      <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter zones, e.g. jakarta" aria-label="Filter time zones" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field px-3 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
+      <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter zones, e.g. jakarta" aria-label="Filter time zones" className="h-[38px] w-full rounded-md border border-surface-border bg-field px-3 text-sm text-text-primary outline-none transition-colors focus:border-primary" />
       <Select label="Time zone" value={zone} onChange={(e) => setZone(e.target.value)}>
         {zones.map((z) => <option key={z} value={z}>{z}</option>)}
       </Select>

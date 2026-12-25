@@ -119,7 +119,7 @@ function Firewall() {
           </div>
           <div className="relative">
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search port or source…" className="h-9 w-56 rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search port or source…" className="h-9 w-56 rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
           </div>
         </div>
         {canCreate('firewall') && <Button onClick={() => setForm(emptyRule)}><Plus size={14} />Add rule</Button>}
@@ -127,7 +127,7 @@ function Firewall() {
 
       <div className="overflow-x-auto rounded-xl border border-surface-border bg-surface-card">
         <table className="w-full text-sm">
-          <thead className="bg-surface-hover text-left text-xs uppercase text-text-secondary">
+          <thead className="bg-surface-hover text-left font-mono text-[11px] text-text-tertiary">
             <tr><th className="p-3 pl-4">#</th><th className="p-3">Port / service</th><th className="p-3">Action</th><th className="p-3">Direction</th><th className="p-3">From</th><th className="p-3" /></tr>
           </thead>
           <tbody>
@@ -150,11 +150,11 @@ function Firewall() {
         {form && (
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submitRule(false) }}>
             <div>
-              <p className="mb-1.5 text-xs font-medium uppercase tracking-[.05em] text-text-secondary">Quick fill</p>
+              <p className="mb-1.5 font-mono text-[11px] text-text-tertiary">Quick fill</p>
               <div className="flex flex-wrap gap-1.5">
                 {quick.map(([n, port, proto]) => (
                   <button type="button" key={n} onClick={() => setForm({ ...form, port, proto, comment: form.comment || n })}
-                    className={cn('rounded-full border px-3 py-1 text-xs font-medium transition-colors', form.port === port ? 'border-primary bg-primary/10 text-primary' : 'border-surface-border text-text-secondary hover:bg-surface-hover')}>{n} <span className="font-mono opacity-70">{port}</span></button>
+                    className={cn('border px-3 py-1 text-xs font-medium transition-colors', form.port === port ? 'border-primary bg-primary/10 text-primary' : 'border-surface-border text-text-secondary hover:bg-surface-hover')}>{n} <span className="font-mono opacity-70">{port}</span></button>
                 ))}
               </div>
             </div>

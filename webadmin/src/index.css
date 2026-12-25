@@ -3,59 +3,81 @@
 @tailwind utilities;
 
 html {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Helvetica Neue', Helvetica, Arial, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   /* Space-separated RGB channels (not hex) so Tailwind's bg-primary/10-style
      opacity modifiers work. Overridden at runtime from Settings > Appearance
-     (see settingsStore) — defaults here match the original hardcoded brand color. */
-  --color-primary-rgb: 222 2 2;
-  --color-primary-dark-rgb: 188 2 2;
+     (see settingsStore) — defaults are ink on paper. */
+  --color-primary-rgb: 10 10 10;
+  --color-primary-dark-rgb: 10 10 10;
+  --c-on-primary: 243 242 238;
 }
 
-/* Theme tokens as space-separated RGB channels (so opacity modifiers keep working).
-   Light is the original palette; .dark is a soft, IDE-like dark. */
+/* Theme tokens as space-separated RGB channels (so opacity modifiers like
+   bg-surface-card/50 keep working). Palette: flat ink-on-paper
+   look (square corners, 1px lines):
+   paper #f3f2ee, card #fbfbf8, ink #0a0a0a, line #dad8d1, green #1f9d6b. */
 :root {
-  --c-bg: 247 246 243;
-  --c-card: 255 255 255;
-  --c-hover: 240 239 233;
-  --c-border: 226 225 219;
-  --c-border-hover: 204 203 195;
-  --c-field: 255 255 255;
-  --c-text: 26 25 23;
-  --c-text-2: 107 106 101;
-  --c-text-3: 160 158 152;
-  --c-danger: 192 57 43;
-  --c-danger-bg: 253 240 239;
-  --c-success: 45 106 79;
-  --c-success-bg: 234 244 238;
-  --c-warning: 146 64 14;
-  --c-warning-bg: 254 243 226;
-  --c-info: 29 78 216;
-  --c-info-bg: 239 246 255;
-  --c-sidebar-bg: 255 255 255;
-  --c-sidebar-text: 107 106 101;
+  --c-ink: 10 10 10;
+  --c-paper: 243 242 238;
+  --c-accent: 31 157 107;        /* green: small accents only (dots, status, focus) */
+  --c-accent-ink: 22 101 70;     /* green mixed toward ink — AA text on paper */
+
+  --c-bg: 243 242 238;
+  --c-card: 251 251 248;
+  --c-hover: 236 235 230;
+  --c-border: 218 216 209;
+  --c-border-hover: 189 187 179;
+  --c-field: 251 251 248;
+  --c-text: 10 10 10;
+  --c-text-2: 94 94 89;
+  --c-text-3: 122 122 117;
+  --c-danger: 178 46 32;
+  --c-danger-bg: 248 234 230;
+  --c-success: 22 101 70;
+  --c-success-bg: 229 241 234;
+  --c-warning: 138 84 8;
+  --c-warning-bg: 246 238 220;
+  --c-info: 58 58 55;
+  --c-info-bg: 230 229 224;
+  --c-sidebar-bg: 251 251 248;
+  --c-sidebar-text: 58 58 55;
+  --c-sidebar-title: var(--c-text);
+  --c-sidebar-muted: var(--c-text-3);
+  --c-sidebar-hover: var(--c-hover);
+  --c-sidebar-border: var(--c-border);
+
+  --dot: 10 10 10 / 0.085;
+  --guide: 10 10 10 / 0.045;
 }
 
+/* Dark = warm charcoal (softer than pure ink, easier on the eyes) with paper text. */
 .dark {
   color-scheme: dark;
-  --c-bg: 28 28 27;
-  --c-card: 37 37 36;
-  --c-hover: 48 48 46;
-  --c-border: 58 58 55;
-  --c-border-hover: 84 84 79;
-  --c-field: 31 31 30;
-  --c-text: 230 228 223;
-  --c-text-2: 168 165 157;
-  --c-text-3: 118 115 108;
-  --c-danger: 242 139 130;
-  --c-danger-bg: 58 35 34;
-  --c-success: 125 205 160;
-  --c-success-bg: 31 51 40;
-  --c-warning: 240 179 90;
-  --c-warning-bg: 56 46 28;
-  --c-info: 128 170 255;
-  --c-info-bg: 31 43 68;
-  --c-sidebar-bg: 37 37 36;
-  --c-sidebar-text: 168 165 157;
+  --c-accent-ink: 74 196 145;
+  --c-bg: 30 30 28;
+  --c-card: 39 39 37;
+  --c-hover: 50 50 47;
+  --c-border: 61 61 57;
+  --c-border-hover: 90 90 84;
+  --c-field: 34 34 32;
+  --c-text: 243 242 238;
+  --c-text-2: 189 187 179;
+  --c-text-3: 140 139 133;
+  --c-danger: 240 128 112;
+  --c-danger-bg: 66 38 33;
+  --c-success: 74 196 145;
+  --c-success-bg: 32 58 46;
+  --c-warning: 232 176 90;
+  --c-warning-bg: 62 50 30;
+  --c-info: 218 216 209;
+  --c-info-bg: 54 54 51;
+  --c-sidebar-bg: 39 39 37;
+  --c-sidebar-text: 189 187 179;
+
+  --dot: 243 242 238 / 0.07;
+  --guide: 243 242 238 / 0.04;
 }
 
 body {
@@ -63,29 +85,81 @@ body {
   line-height: 1.5;
 }
 
+::selection {
+  background: rgb(var(--c-accent));
+  color: rgb(var(--c-paper));
+}
+
+/* In the base layer so utilities (outline-none on inputs/search fields) still win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-accent));
+    outline-offset: 2px;
+  }
+  thead th {
+    font-weight: 400;
+  }
+}
+
+/* ---- Brand surfaces (website look: dotted paper + thin column guides) ---- */
+.app-bg {
+  background-color: rgb(var(--c-bg));
+  background-image:
+    radial-gradient(rgb(var(--dot)) 1px, transparent 1.2px),
+    linear-gradient(to right, rgb(var(--guide)) 1px, transparent 1px);
+  background-size: 16px 16px, calc(100% / 6) 100%;
+  background-attachment: fixed;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.rise { animation: rise .3s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: rgb(var(--c-border-hover));
-  border-radius: 4px;
+}
+
+/* ---- Modal ---- */
+@keyframes modal-overlay-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes modal-pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(.97) }
+  to { opacity: 1; transform: none }
+}
+.modal-overlay { animation: modal-overlay-in .18s ease-out; }
+.modal-panel {
+  animation: modal-pop-in .22s cubic-bezier(.2, .8, .2, 1);
+}
+.modal-hero {
+  background: rgb(var(--c-ink));
+  color: rgb(var(--c-paper));
+}
+.dark .modal-hero {
+  background: rgb(var(--c-hover));
+  border-bottom: 1px solid rgb(var(--c-border));
 }
 
 /* ---- IDE-style code view (file manager editor): always dark, soft Dark+-like colors ---- */
 .code-ide {
-  background: #1e1f22;
+  background: #14130f;
   color: #d4d4d4;
-  font-family: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: Menlo, 'SF Mono', SFMono-Regular, Consolas, monospace;
   font-size: 13px;
   line-height: 20px;
 }
 .code-ide-gutter {
-  background: #1e1f22;
+  background: #14130f;
   color: #5c6370;
-  border-right: 1px solid #2c2d31;
+  border-right: 1px solid #33322d;
 }
 .code-ide-text {
   font: inherit;
@@ -123,60 +197,3 @@ textarea.code-ide-text { caret-color: #e6e6e6; }
   --viz-warn: #fab219;
   --viz-crit: #d03b3b;
 }
-
-/* ---- Login: high-tech dark scene (forces dark tokens inside .auth-scene) ---- */
-.auth-scene {
-  position: relative;
-  min-height: 100vh;
-  overflow: hidden;
-  background: #070b12;
-  color: rgb(var(--c-text));
-}
-.auth-grid {
-  position: absolute; inset: 0;
-  background-image:
-    linear-gradient(rgb(56 189 248 / .06) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(56 189 248 / .06) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 20%, transparent 75%);
-}
-.auth-glow {
-  position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .5;
-  animation: auth-float 14s ease-in-out infinite alternate;
-}
-.auth-scan {
-  position: absolute; left: 0; right: 0; height: 160px; pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(56 189 248 / .07), transparent);
-  animation: auth-scan 7s linear infinite;
-}
-.auth-card {
-  background: linear-gradient(180deg, rgb(15 23 36 / .82), rgb(10 16 26 / .82));
-  border: 1px solid rgb(56 189 248 / .2);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / .03) inset, 0 24px 70px rgb(0 0 0 / .55), 0 0 60px rgb(56 189 248 / .08);
-  backdrop-filter: blur(14px);
-}
-.auth-card::before, .auth-card::after {
-  content: ''; position: absolute; width: 18px; height: 18px; border: 2px solid #38bdf8; opacity: .8;
-}
-.auth-card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 18px; }
-.auth-card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 18px; }
-.auth-scene input { background: rgb(5 10 18 / .7); border-color: rgb(56 189 248 / .18); font-family: 'DM Mono', monospace; }
-.auth-scene input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgb(56 189 248 / .15); }
-.auth-scene button[type='submit'] { box-shadow: 0 0 24px rgb(var(--color-primary-rgb) / .35); }
-.auth-caret { display: inline-block; width: 7px; height: 14px; background: #38bdf8; vertical-align: -2px; animation: auth-blink 1s steps(1) infinite; }
-.auth-line { opacity: 0; animation: auth-in .4s ease forwards; }
-@keyframes auth-blink { 50% { opacity: 0; } }
-@keyframes auth-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@keyframes auth-scan { from { top: -160px; } to { top: 100%; } }
-@keyframes auth-float { from { transform: translate(0,0); } to { transform: translate(40px,30px); } }
-@media (prefers-reduced-motion: reduce) {
-  .auth-glow, .auth-scan, .auth-caret, .auth-line { animation: none; opacity: 1; }
-}
-.auth-logo-ring {
-  display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 9999px;
-  background: radial-gradient(circle, rgb(56 189 248 / .14), transparent 70%);
-  box-shadow: 0 0 0 1px rgb(56 189 248 / .25), 0 0 40px rgb(56 189 248 / .25);
-  animation: auth-pulse 3.5s ease-in-out infinite;
-}
-@keyframes auth-pulse { 50% { box-shadow: 0 0 0 1px rgb(56 189 248 / .45), 0 0 60px rgb(56 189 248 / .4); } }

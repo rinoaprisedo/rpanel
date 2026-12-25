@@ -74,7 +74,7 @@ function Fail2ban() {
         <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-bg text-danger"><ShieldAlert size={28} /></span>
         <h2 className="text-lg font-semibold text-text-primary">Fail2ban is not installed</h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-text-secondary">Install it from the App Store to automatically ban IP addresses that keep failing to log in.</p>
-        <Link to="/app-store" className="mt-5 inline-flex h-[38px] items-center rounded-md bg-primary px-4 text-[13px] font-medium text-white hover:opacity-90">Open App Store</Link>
+        <Link to="/app-store" className="mt-5 inline-flex h-[38px] items-center rounded-md bg-primary px-4 text-[13px] font-medium text-on-primary hover:opacity-90">Open App Store</Link>
       </div>
     )
   }
@@ -184,7 +184,7 @@ function Overview({ st, loading, totals, jails, editable, refresh, onError }) {
               </header>
               <div className="grid grid-cols-4 divide-x divide-surface-border border-b border-surface-border text-center">
                 {[['Failed now', j.currently_failed], ['Failed total', j.total_failed], ['Banned now', j.currently_banned], ['Banned total', j.total_banned]].map(([l, v]) => (
-                  <div key={l} className="px-2 py-3"><p className="text-lg font-semibold text-text-primary">{v}</p><p className="text-[10px] uppercase tracking-wide text-text-tertiary">{l}</p></div>
+                  <div key={l} className="px-2 py-3"><p className="text-lg font-semibold text-text-primary">{v}</p><p className="font-mono text-[11px] text-text-tertiary">{l}</p></div>
                 ))}
               </div>
               <div className="p-4">
@@ -263,7 +263,7 @@ function SettingsTab({ editable, clientIP, refresh, onError }) {
             <Input label="Ban time" value={f.ban_time} disabled={dis} onChange={(e) => set('ban_time', e.target.value.trim())} />
             <div className="mt-2 flex flex-wrap gap-1">
               {presets.map(([l, v]) => (
-                <button key={v} type="button" disabled={dis} onClick={() => set('ban_time', v)} className={cn('rounded-md px-2 py-1 text-[11px]', f.ban_time === v ? 'bg-primary text-white' : 'bg-surface-hover text-text-secondary hover:text-text-primary')}>{l}</button>
+                <button key={v} type="button" disabled={dis} onClick={() => set('ban_time', v)} className={cn('rounded-md px-2 py-1 text-[11px]', f.ban_time === v ? 'bg-primary text-on-primary' : 'bg-surface-hover text-text-secondary hover:text-text-primary')}>{l}</button>
               ))}
             </div>
           </div>
@@ -364,7 +364,7 @@ function LogsTab() {
         <Button variant="secondary" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />Refresh</Button>
       </div>
       {isLoading ? <Skeleton className="h-64 w-full" /> : (
-        <pre className="max-h-[560px] overflow-auto rounded-xl border border-ide-border bg-[#0b0f14] p-4 font-mono text-xs leading-5">
+        <pre className="max-h-[560px] overflow-auto rounded-xl border border-ide-border bg-[#14130f] p-4 font-mono text-xs leading-5">
           {lines.length === 0 ? <span className="text-slate-500">No log lines.</span> : [...lines].reverse().map((l, i) => <div key={i} className={lineTone(l)}>{l}</div>)}
         </pre>
       )}

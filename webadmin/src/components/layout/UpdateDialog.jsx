@@ -89,7 +89,7 @@ function UpdateDialog({ info, onClose, onSkip }) {
           <div className="max-h-[48vh] overflow-y-auto rounded-lg border border-surface-border p-4">
             {info.releases.map((r, i) => (
               <section key={r.tag} className={cn(i > 0 && 'mt-5 border-t border-surface-border pt-4')}>
-                {info.releases.length > 1 && <p className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-text-tertiary">v{r.tag}{r.published_at && <span className="font-normal normal-case">{fmtDate(r.published_at)}</span>}</p>}
+                {info.releases.length > 1 && <p className="mb-1 flex items-center gap-2 font-mono text-[11px] text-text-tertiary">v{r.tag}{r.published_at && <span className="font-normal normal-case">{fmtDate(r.published_at)}</span>}</p>}
                 {r.body?.trim() ? <Markdown text={r.body} /> : <p className="text-sm text-text-tertiary">No release notes.</p>}
               </section>
             ))}
@@ -109,8 +109,8 @@ function UpdateDialog({ info, onClose, onSkip }) {
       ) : (
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            {phase === 'done' ? <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success text-white"><Check size={18} /></span>
-              : phase === 'failed' ? <span className="flex h-9 w-9 items-center justify-center rounded-full bg-danger text-white"><X size={18} /></span>
+            {phase === 'done' ? <span className="flex h-9 w-9 items-center justify-center bg-success text-white"><Check size={18} /></span>
+              : phase === 'failed' ? <span className="flex h-9 w-9 items-center justify-center bg-danger text-white"><X size={18} /></span>
                 : <LoaderCircle size={30} className="animate-spin text-primary" />}
             <div>
               <p className="text-sm font-medium text-text-primary">
@@ -119,8 +119,8 @@ function UpdateDialog({ info, onClose, onSkip }) {
               <p className="text-xs text-text-tertiary">{secs}s{phase === 'restarting' ? ' · this page reloads automatically' : ''}</p>
             </div>
           </div>
-          <div className="h-2.5 overflow-hidden rounded-full bg-surface-hover">
-            <div className={cn('h-full rounded-full transition-all duration-700', phase === 'failed' ? 'bg-danger' : phase === 'done' ? 'bg-success' : 'animate-pulse bg-primary')}
+          <div className="h-2.5 overflow-hidden bg-surface-hover">
+            <div className={cn('h-full transition-all duration-700', phase === 'failed' ? 'bg-danger' : phase === 'done' ? 'bg-success' : 'animate-pulse bg-primary')}
               style={{ width: phase === 'done' ? '100%' : phase === 'failed' ? '100%' : phase === 'restarting' ? '85%' : `${Math.min(70, 8 + secs)}%` }} />
           </div>
           {phase === 'failed' && (
@@ -129,7 +129,7 @@ function UpdateDialog({ info, onClose, onSkip }) {
             </div>
           )}
           {log.length > 0 && (
-            <pre ref={logRef} className="max-h-56 overflow-auto rounded-md bg-[#0b0f14] p-3 font-mono text-[11px] leading-5 text-slate-300">
+            <pre ref={logRef} className="max-h-56 overflow-auto rounded-md bg-[#14130f] p-3 font-mono text-[11px] leading-5 text-slate-300">
               {log.map((l, i) => <div key={i} className={/error|failed|warning/i.test(l) ? 'text-warning' : undefined}>{l}</div>)}
             </pre>
           )}

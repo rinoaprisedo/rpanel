@@ -303,7 +303,7 @@ function MonitorServer() {
           title="Top processes" className="xl:col-span-2"
           action={
             <div className="inline-flex rounded-md border border-surface-border p-0.5" role="group" aria-label="Sort processes">
-              {[['cpu', 'CPU'], ['mem', 'Memory']].map(([k, label]) => <button key={k} onClick={() => setSortBy(k)} aria-pressed={sortBy === k} className={cn('h-6 rounded-[7px] px-2.5 text-[11px] font-medium', sortBy === k ? 'bg-primary text-white' : 'text-text-secondary hover:bg-surface-hover')}>{label}</button>)}
+              {[['cpu', 'CPU'], ['mem', 'Memory']].map(([k, label]) => <button key={k} onClick={() => setSortBy(k)} aria-pressed={sortBy === k} className={cn('h-6 px-2.5 text-[11px] font-medium', sortBy === k ? 'bg-primary text-on-primary' : 'text-text-secondary hover:bg-surface-hover')}>{label}</button>)}
             </div>
           }
         >

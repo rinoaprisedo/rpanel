@@ -227,7 +227,7 @@ function Panel({ query, action, head, rows }) {
           <p className="p-6 text-sm text-danger">{errMsg(query.error)}</p>
         ) : (
           <table className="w-full text-sm">
-            <thead className="border-b border-surface-border text-left text-xs uppercase text-text-secondary">
+            <thead className="border-b border-surface-border text-left font-mono text-[11px] text-text-tertiary">
               <tr>{head.map((h, i) => <th key={i} className="p-3">{h}</th>)}</tr>
             </thead>
             <tbody>

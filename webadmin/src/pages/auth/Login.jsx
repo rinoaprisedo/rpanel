@@ -47,17 +47,17 @@ function Login() {
   if (creds) {
     return (
       <div>
-        <h2 className="mb-1 text-center text-lg font-semibold text-text-primary">Two-factor authentication</h2>
-        <p className="mb-4 text-center text-sm text-text-secondary">Enter the 6-digit code from your authenticator app, or a recovery code.</p>
+        <h2 className="text-[26px] font-medium leading-[1.08] tracking-[-.03em]">Two-factor authentication<span className="text-accent">.</span></h2>
+        <p className="mb-7 mt-2 text-[15px] text-text-secondary">Enter the 6-digit code from your authenticator app, or a recovery code.</p>
         <form
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault()
             mutation.mutate({ ...creds, otp })
           }}
         >
           <Input label="Code" autoFocus autoComplete="one-time-code" inputMode="numeric" placeholder="123456" value={otp} onChange={(e) => setOtp(e.target.value)} />
-          <Button type="submit" disabled={mutation.isPending || !otp.trim()} className="w-full">
+          <Button type="submit" disabled={mutation.isPending || !otp.trim()} className="mt-1 h-[50px] w-full">
             {mutation.isPending ? 'Verifying...' : 'Verify'}
           </Button>
           <button type="button" className="text-sm text-text-secondary hover:underline" onClick={() => { setCreds(null); setOtp('') }}>
@@ -70,13 +70,12 @@ function Login() {
 
   return (
     <div>
-      <h2 className="mb-4 text-center text-lg font-semibold text-text-primary">
-        Sign in to your account
-      </h2>
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit((data) => mutation.mutate(data))}>
+      <h2 className="text-[30px] font-medium leading-[1.08] tracking-[-.03em]">Welcome back<span className="text-accent">.</span></h2>
+      <p className="mb-7 mt-2 text-[15px] text-text-secondary">Sign in to your server panel.</p>
+      <form className="flex flex-col gap-5" onSubmit={handleSubmit((data) => mutation.mutate(data))}>
         <Input label="Email" type="email" placeholder="you@example.com" error={errors.email?.message} {...register('email')} />
         <Input label="Password" type="password" placeholder="••••••••" error={errors.password?.message} {...register('password')} />
-        <Button type="submit" disabled={mutation.isPending} className="w-full">
+        <Button type="submit" disabled={mutation.isPending} className="mt-1 h-[50px] w-full">
           {mutation.isPending ? 'Signing in...' : 'Sign in'}
         </Button>
       </form>

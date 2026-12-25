@@ -92,7 +92,7 @@ function Logs() {
       <aside className="flex min-h-0 flex-col rounded-xl border border-surface-border bg-surface-card p-3">
         <div className="relative mb-3">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input value={siteQ} onChange={(e) => setSiteQ(e.target.value)} placeholder="Search site…" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
+          <input value={siteQ} onChange={(e) => setSiteQ(e.target.value)} placeholder="Search site…" className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-8 pr-3 text-sm outline-none focus:border-primary" />
         </div>
         <ul className="max-h-[40vh] min-h-0 space-y-1 overflow-y-auto lg:max-h-none lg:flex-1">
           <li>
@@ -131,7 +131,7 @@ function Logs() {
         <div className="flex flex-wrap items-center gap-3">
           <div className="inline-flex overflow-hidden rounded-md border border-surface-border">
             {[['access', 'Access logs'], ['error', 'Error logs']].map(([k, l]) => (
-              <button key={k} onClick={() => setType(k)} aria-pressed={type === k} className={cn('h-[38px] px-4 text-[13px] font-medium transition-colors', type === k ? 'bg-primary text-white' : 'bg-surface-card text-text-secondary hover:bg-surface-hover')}>{l}</button>
+              <button key={k} onClick={() => setType(k)} aria-pressed={type === k} className={cn('h-[38px] px-4 text-[13px] font-medium transition-colors', type === k ? 'bg-primary text-on-primary' : 'bg-surface-card text-text-secondary hover:bg-surface-hover')}>{l}</button>
             ))}
           </div>
           <div className="flex items-center gap-2 rounded-md border border-surface-border bg-surface-card px-2">
@@ -142,12 +142,12 @@ function Logs() {
           </div>
           <div className="relative min-w-[200px] flex-1">
             <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-            <input value={kwInput} onChange={(e) => setKwInput(e.target.value)} placeholder="Filter by keyword (IP, URL, status, user agent)…" className="h-[38px] w-full rounded-md border-[1.5px] border-surface-border bg-field pl-8 pr-8 text-sm outline-none focus:border-primary" />
+            <input value={kwInput} onChange={(e) => setKwInput(e.target.value)} placeholder="Filter by keyword (IP, URL, status, user agent)…" className="h-[38px] w-full rounded-md border border-surface-border bg-field pl-8 pr-8 text-sm outline-none focus:border-primary" />
             {kwInput && <button onClick={() => setKwInput('')} aria-label="Clear keyword" className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"><X size={14} /></button>}
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-ide-border bg-[#0b0f14]">
+        <div className="flex min-h-0 flex-1 flex-col rounded-xl border border-ide-border bg-[#14130f]">
           {log.isLoading ? <Skeleton className="h-[52vh] w-full" /> : log.isError ? (
             <p className="p-6 text-sm text-danger">{errMsg(log.error)}</p>
           ) : (
@@ -164,7 +164,7 @@ function Logs() {
             <span>Last</span>
             <div className="inline-flex overflow-hidden rounded-md border border-surface-border">
               {limits.map(([l, v]) => (
-                <button key={l} onClick={() => setLines(v)} aria-pressed={lines === v} className={cn('h-8 px-3 text-[13px] font-medium transition-colors', lines === v ? 'bg-primary text-white' : 'bg-surface-card text-text-secondary hover:bg-surface-hover')}>{l}</button>
+                <button key={l} onClick={() => setLines(v)} aria-pressed={lines === v} className={cn('h-8 px-3 text-[13px] font-medium transition-colors', lines === v ? 'bg-primary text-on-primary' : 'bg-surface-card text-text-secondary hover:bg-surface-hover')}>{l}</button>
               ))}
             </div>
           </div>

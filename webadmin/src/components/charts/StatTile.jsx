@@ -7,8 +7,8 @@ export function Meter({ percent, warnAt = 75, critAt = 90 }) {
   const p = Math.max(0, Math.min(100, percent || 0))
   const color = loadColor(percent || 0, warnAt, critAt) // raw value: load can exceed 100%
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)` }} role="meter" aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${p}%`, backgroundColor: color }} />
+    <div className="h-1.5 w-full overflow-hidden" style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, transparent)` }} role="meter" aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100}>
+      <div className="h-full transition-[width] duration-500" style={{ width: `${p}%`, backgroundColor: color }} />
     </div>
   )
 }

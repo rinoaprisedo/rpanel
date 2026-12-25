@@ -13,8 +13,8 @@ export default function HBars({ items, color = 'var(--viz-1)', empty = 'No data 
             <span className="min-w-0 truncate font-mono text-text-primary">{it.label}</span>
             <span className="shrink-0 tabular-nums text-text-secondary"><b className="font-semibold text-text-primary">{it.text ?? it.value}</b>{it.sub && <span className="ml-1.5 text-text-tertiary">{it.sub}</span>}</span>
           </div>
-          <div className="h-2 rounded-full bg-surface-hover group-hover:bg-surface-border">
-            <div className={cn('h-2 rounded-full transition-[width] duration-300')} style={{ width: `${Math.max(2, (it.value / max) * 100)}%`, backgroundColor: it.color || color }} />
+          <div className="h-2 bg-surface-hover group-hover:bg-surface-border">
+            <div className={cn('h-2 transition-[width] duration-300')} style={{ width: `${Math.max(2, (it.value / max) * 100)}%`, backgroundColor: it.color || color }} />
           </div>
         </li>
       ))}

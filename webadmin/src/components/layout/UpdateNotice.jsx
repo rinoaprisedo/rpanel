@@ -9,8 +9,8 @@ import UpdateDialog from './UpdateDialog'
 const SKIP_KEY = 'rpanel_skipped_version'
 const readSkip = () => { try { return localStorage.getItem(SKIP_KEY) } catch { return null } }
 
-// "Update available" pill for the top bar (superadmin only), with the release notes dialog.
-function UpdateNotice() {
+// "Update available" button (superadmin only), with the release notes dialog. `block` = full width, for the sidebar.
+function UpdateNotice({ block = false }) {
   const isSuper = useAuthStore((s) => !!s.user?.is_superadmin)
   const [open, setOpen] = useState(false)
   const [skipped, setSkipped] = useState(readSkip())
@@ -30,9 +30,9 @@ function UpdateNotice() {
       <button
         onClick={() => setOpen(true)}
         title={`RPanel ${info.latest} is available`}
-        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+        className={`${block ? 'flex w-full justify-center' : 'inline-flex'} h-8 items-center gap-1.5 border border-accent bg-accent/10 px-3 text-xs font-medium text-success transition-colors hover:bg-accent/20`}
       >
-        <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-primary" /></span>
+        <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
         <ArrowUpCircle size={14} className="hidden sm:block" />
         <span className="hidden sm:inline">Update available</span>
         <span className="font-mono sm:hidden">v{info.latest}</span>
