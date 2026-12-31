@@ -200,6 +200,77 @@ func TestUpdateFailureRestoresPreviousConf(t *testing.T) {
 	}
 }
 
+func TestUpdateChangesType(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	str := func(s string) *string { return &s }
+	conf := func() string {
+		b, _ := os.ReadFile(filepath.Join(e.avail, "rpanel-a.com.conf"))
+		return string(b)
+	}
+	w, err := e.svc.Create(ctx, CreateInput{Domain: "a.com", Type: TypePHP, PHPVersion: "8.3"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, root := w.UUID.String(), w.RootDir
+
+	before := conf()
+	for _, in := range []UpdateInput{{Type: str(TypeProxy)}, {Type: str("weird")}} {
+		if _, err := e.svc.Update(ctx, id, in, nil); !errors.Is(err, ErrBadInput) {
+			t.Fatalf("want ErrBadInput, got %v", err)
+		}
+	}
+	if conf() != before {
+		t.Fatal("a rejected change must not touch the vhost")
+	}
+
+	w, err = e.svc.Update(ctx, id, UpdateInput{Type: str(TypeProxy), ProxyTarget: str(" http://127.0.0.1:3000 ")}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.Type != TypeProxy || w.PHPVersion != "" || w.RootDir != root {
+		t.Fatalf("unexpected site: %+v", w)
+	}
+	if c := conf(); !strings.Contains(c, "proxy_pass http://127.0.0.1:3000;") || strings.Contains(c, "fastcgi_pass") {
+		t.Fatalf("vhost not switched:\n%s", c)
+	}
+	if _, err := os.Stat(filepath.Join(root, "index.php")); err != nil {
+		t.Fatal("site files must survive the switch")
+	}
+
+	w, err = e.svc.Update(ctx, id, UpdateInput{Type: str(TypeStatic)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w.RootDir != root || w.ProxyTarget != "" {
+		t.Fatalf("unexpected site: %+v", w)
+	}
+}
+
+func TestUpdateProxyToStaticCreatesRoot(t *testing.T) {
+	e := setup(t)
+	ctx := context.Background()
+	w, err := e.svc.Create(ctx, CreateInput{Domain: "b.com", Type: TypeProxy, ProxyTarget: "http://127.0.0.1:3000"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	static, root := TypeStatic, filepath.Join(e.root, "b.com")
+	e.run.failTest = true
+	if _, err := e.svc.Update(ctx, w.UUID.String(), UpdateInput{Type: &static}, nil); err == nil {
+		t.Fatal("expected failure")
+	}
+	if _, err := os.Stat(root); !os.IsNotExist(err) {
+		t.Fatal("created root must be removed again on failure")
+	}
+	e.run.failTest = false
+	if _, err := e.svc.Update(ctx, w.UUID.String(), UpdateInput{Type: &static}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "index.html")); err != nil {
+		t.Fatal("missing root should be created with a placeholder")
+	}
+}
+
 func TestRootMustStayInsideWebRoot(t *testing.T) {
 	e := setup(t)
 	for _, r := range []string{"/etc", filepath.Join(e.root, "..", "x"), "relative"} {

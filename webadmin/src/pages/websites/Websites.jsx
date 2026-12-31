@@ -12,7 +12,8 @@ import Skeleton from '../../components/ui/Skeleton'
 import FolderPicker from './FolderPicker'
 import SiteManager from './SiteManager'
 import SslProgress from './SslProgress'
-import SiteCard, { SiteRow, TYPES } from './SiteCard'
+import TypePicker from './TypePicker'
+import SiteCard, { SiteRow } from './SiteCard'
 import BulkBar from './BulkBar'
 import Checkbox from '../../components/ui/Checkbox'
 import AssignGroup from '../groups/AssignGroup'
@@ -48,7 +49,7 @@ function Websites() {
   const [del, setDel] = useState(null)
   const [deleteFiles, setDeleteFiles] = useState(false)
   const [logs, setLogs] = useState(null) // { site, type, text }
-  const [manage, setManage] = useState(() => (location.state?.manage ? { uuid: location.state.manage, tab: 'Config' } : null)) // { uuid, tab }
+  const [manage, setManage] = useState(() => (location.state?.manage ? { uuid: location.state.manage, tab: 'General' } : null)) // { uuid, tab }
   const { groups: masterGroups, groupOf } = useGroups()
   const { canEdit } = usePermission()
   const [assign, setAssign] = useState(null) // { kind, ref, label } while the group dialog is open
@@ -246,7 +247,7 @@ function Websites() {
                   return (
                     <Item
                       key={s.uuid} site={s} stats={statsBy[s.domain]} daysLeft={s.ssl_enabled ? daysBy[s.domain] : null} busy={toggle.isPending}
-                      onManage={() => setManage({ uuid: s.uuid, tab: 'Config' })}
+                      onManage={() => setManage({ uuid: s.uuid, tab: 'General' })}
                       onToggle={() => toggle.mutate(s)}
                       onLogs={() => openLogs(s, 'error')}
                       onDelete={() => { setDeleteFiles(false); setDel(s) }}
@@ -268,18 +269,7 @@ function Websites() {
         {form && (
           <form onSubmit={submit} className="space-y-4">
             <Input label="Domain" placeholder="example.com" value={form.domain} onChange={set('domain')} autoFocus />
-            <div>
-              <span className="mb-1 block font-mono text-[11px] text-text-tertiary">Type</span>
-              <div className="grid grid-cols-3 gap-2">
-                {Object.entries(TYPES).map(([k, T]) => (
-                  <button type="button" key={k} onClick={() => setForm({ ...form, type: k })} aria-pressed={form.type === k} className={cn('flex flex-col items-start gap-1.5 rounded-lg border p-3 text-left transition-colors', form.type === k ? 'border-primary bg-primary/5' : 'border-surface-border hover:border-surface-border-hover')}>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-md" style={{ backgroundColor: `${T.color}22`, color: T.color }}><T.icon size={16} /></span>
-                    <span className="text-[13px] font-semibold text-text-primary">{T.label}</span>
-                    <span className="text-[11px] leading-4 text-text-tertiary">{T.desc}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <TypePicker value={form.type} onChange={(type) => setForm({ ...form, type })} />
             {form.type !== 'proxy' && (
               <div className="flex items-end gap-2">
                 <div className="min-w-0 flex-1"><Input label="Root directory (optional)" placeholder="default: /www/wwwroot/<domain>" value={form.root_dir} onChange={set('root_dir')} /></div>

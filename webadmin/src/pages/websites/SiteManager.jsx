@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Lock, ShieldOff, Plus, Trash2, Pencil, ArrowRight, ChevronDown } from 'lucide-react'
+import { Lock, ShieldOff, Plus, Trash2, Pencil, ArrowRight, ChevronDown, FolderSearch } from 'lucide-react'
 import Modal from '../../components/ui/Modal'
 import Tabs from '../../components/ui/Tabs'
 import Button from '../../components/ui/Button'
@@ -15,9 +15,72 @@ import { cn } from '../../utils/cn'
 import * as api from '../../api/websites'
 import SslProgress from './SslProgress'
 import Switch from '../../components/ui/Switch'
+import FolderPicker from './FolderPicker'
+import TypePicker from './TypePicker'
 
-const TABS = ['Config', 'SSL', 'Reverse proxy']
+const TABS = ['General', 'Config', 'SSL', 'Reverse proxy']
 const errMsg = (e) => e.response?.data?.message || 'Operation failed'
+
+// ---------------------------------------------------------------- General
+const generalOf = (s) => ({ type: s.type, root_dir: s.root_dir || '', php_version: s.php_version || '', proxy_target: s.proxy_target || '' })
+
+function GeneralTab({ site, onChanged }) {
+  const qc = useQueryClient()
+  const { data: envRes } = useQuery({ queryKey: ['websites-env'], queryFn: api.getWebsiteEnv })
+  const [form, setForm] = useState(() => generalOf(site))
+  const [picking, setPicking] = useState(false)
+  const installed = envRes?.data?.php_versions || []
+  // The site's own version stays selectable even after that PHP was uninstalled.
+  const versions = site.php_version && !installed.includes(site.php_version) ? [site.php_version, ...installed] : installed
+  const php = form.php_version || versions[0] || ''
+
+  const body = { type: form.type }
+  if (form.type === 'proxy') body.proxy_target = form.proxy_target.trim()
+  else body.root_dir = form.root_dir.trim()
+  if (form.type === 'php') body.php_version = php
+
+  const save = useMutation({
+    mutationFn: () => api.updateWebsite(site.uuid, body),
+    onSuccess: (res) => {
+      toast.success('Saved and nginx reloaded')
+      if (res?.data) setForm(generalOf(res.data))
+      qc.invalidateQueries({ queryKey: ['site-config', site.uuid] })
+      onChanged()
+    },
+    onError: (e) => toast.error(errMsg(e), { duration: 8000 }),
+  })
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+  const dirty = Object.keys(body).some((k) => body[k] !== (site[k] || ''))
+  const valid = form.type === 'proxy' ? !!body.proxy_target : form.type !== 'php' || !!php
+
+  return (
+    <>
+      <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); if (dirty && valid) save.mutate() }}>
+        <TypePicker value={form.type} onChange={(type) => setForm({ ...form, type })} />
+        {form.type === 'proxy' ? (
+          <Input label="Proxy target" placeholder="http://127.0.0.1:3000" value={form.proxy_target} onChange={set('proxy_target')} />
+        ) : (
+          <div className="flex items-end gap-2">
+            <div className="min-w-0 flex-1"><Input label="Root directory" placeholder="default: /www/wwwroot/<domain>" value={form.root_dir} onChange={set('root_dir')} /></div>
+            <Button type="button" variant="secondary" className="h-[42px]" onClick={() => setPicking(true)}><FolderSearch size={15} />Browse</Button>
+          </div>
+        )}
+        {form.type === 'php' && (
+          versions.length
+            ? <Select label="PHP version" value={php} onChange={set('php_version')}>{versions.map((v) => <option key={v} value={v}>{v}</option>)}</Select>
+            : <p className="rounded-md bg-warning-bg p-3 text-sm text-warning">No PHP is installed yet. Install a version from the App Store first.</p>
+        )}
+        {form.type === 'proxy' && site.type !== 'proxy' && (
+          <p className="text-xs text-text-secondary">All visitors go to this target instead of the site files. The files in <code className="break-all font-mono">{site.root_dir}</code> stay on the server; SSL and proxy rules are kept.</p>
+        )}
+        <div className="flex justify-end">
+          <Button type="submit" disabled={!dirty || !valid || save.isPending}>{save.isPending ? 'Saving…' : 'Save & reload'}</Button>
+        </div>
+      </form>
+      <FolderPicker open={picking} initial={form.root_dir} onClose={() => setPicking(false)} onSelect={(p) => { setForm((f) => ({ ...f, root_dir: p })); setPicking(false) }} />
+    </>
+  )
+}
 
 // ---------------------------------------------------------------- Config
 function ConfigTab({ site }) {
@@ -146,27 +209,7 @@ function SSLTab({ site, onChanged }) {
 // ---------------------------------------------------------------- Reverse proxy
 const emptyRule = { name: '', path: '/api/', target: 'http://127.0.0.1:3000', pass_host: true, enabled: true }
 
-function TargetEditor({ site, onChanged }) {
-  const [target, setTarget] = useState(site.proxy_target || '')
-  useEffect(() => { setTarget(site.proxy_target || '') }, [site.proxy_target])
-  const save = useMutation({
-    mutationFn: () => api.updateWebsite(site.uuid, { proxy_target: target.trim() }),
-    onSuccess: () => { toast.success('Target updated and nginx reloaded'); onChanged() },
-    onError: (e) => toast.error(errMsg(e), { duration: 8000 }),
-  })
-  const dirty = target.trim() !== (site.proxy_target || '')
-  return (
-    <form onSubmit={(e) => { e.preventDefault(); if (dirty) save.mutate() }} className="space-y-2 rounded-md bg-surface-hover p-3">
-      <p className="text-xs text-text-secondary">This site is a reverse proxy itself: everything not matched by a rule below goes to this target.</p>
-      <div className="flex items-end gap-2">
-        <div className="flex-1"><Input label="Proxy target" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="http://127.0.0.1:3000" /></div>
-        <Button type="submit" disabled={!dirty || !target.trim() || save.isPending}>{save.isPending ? 'Saving…' : 'Save'}</Button>
-      </div>
-    </form>
-  )
-}
-
-function ProxyTab({ site, onChanged }) {
+function ProxyTab({ site, onChanged, onTab }) {
   const rules = site.proxy_rules || []
   const [form, setForm] = useState(null) // { index: number | null, rule }
   const save = useMutation({
@@ -188,7 +231,12 @@ function ProxyTab({ site, onChanged }) {
       <p className="text-sm text-text-secondary">
         Forward part of <b className="text-text-primary">{site.domain}</b> to another service, e.g. <code className="font-mono text-xs">/api/</code> → a Node or Docker app. The rest of the site keeps working as before.
       </p>
-      {site.type === 'proxy' && <TargetEditor site={site} onChanged={onChanged} />}
+      <p className="rounded-md bg-surface-hover p-3 text-xs text-text-secondary">
+        {site.type === 'proxy'
+          ? <>Everything not matched by a rule goes to <code className="break-all font-mono text-text-primary">{site.proxy_target}</code>. </>
+          : <>Want to forward the whole site instead? </>}
+        <button type="button" className="text-primary hover:underline" onClick={() => onTab('General')}>{site.type === 'proxy' ? 'Change the target' : 'Change the site type to Reverse proxy'}</button>
+      </p>
 
       <div className="overflow-hidden rounded-lg border border-surface-border">
         {rules.length === 0 ? (
@@ -244,9 +292,10 @@ function SiteManager({ site, tab, onTab, onClose, onChanged }) {
       {site && (
         <div className="space-y-4">
           <Tabs tabs={TABS} value={tab} onChange={onTab} />
+          {tab === 'General' && <GeneralTab key={site.uuid} site={site} onChanged={onChanged} />}
           {tab === 'Config' && <ConfigTab site={site} />}
           {tab === 'SSL' && <SSLTab site={site} onChanged={onChanged} />}
-          {tab === 'Reverse proxy' && <ProxyTab site={site} onChanged={onChanged} />}
+          {tab === 'Reverse proxy' && <ProxyTab site={site} onChanged={onChanged} onTab={onTab} />}
         </div>
       )}
     </Modal>

@@ -70,6 +70,7 @@ type CreateInput struct {
 }
 
 type UpdateInput struct {
+	Type        *string `json:"type"`
 	RootDir     *string `json:"root_dir"`
 	PHPVersion  *string `json:"php_version"`
 	ProxyTarget *string `json:"proxy_target"`
@@ -103,6 +104,34 @@ func (s *Service) webRootPath(p string) (string, error) {
 
 const placeholderHTML = "<!doctype html><meta charset=utf-8><title>%s</title><h1>%s</h1><p>Site created with RPanel.</p>\n"
 
+// siteRoot validates root, defaulting to <web root>/<domain> when it is empty.
+func (s *Service) siteRoot(domain, root string) (string, error) {
+	if root == "" && system.ValidDomain(domain) {
+		root = filepath.Join(s.cfg.WebRoot, domain)
+	}
+	return s.webRootPath(root)
+}
+
+// ensureRoot creates a missing root directory with a placeholder page and
+// reports whether it did, so the caller can undo it.
+func ensureRoot(w *Website) (bool, error) {
+	if w.Type == TypeProxy || w.RootDir == "" {
+		return false, nil
+	}
+	if _, err := os.Stat(w.RootDir); !os.IsNotExist(err) {
+		return false, nil
+	}
+	if err := os.MkdirAll(w.RootDir, 0o755); err != nil {
+		return false, fmt.Errorf("cannot create root directory: %w", err)
+	}
+	name, body := "index.html", fmt.Sprintf(placeholderHTML, w.Domain, w.Domain)
+	if w.Type == TypePHP {
+		name, body = "index.php", "<?php echo 'Hello from '.htmlspecialchars($_SERVER['HTTP_HOST']); ?>\n"
+	}
+	_ = os.WriteFile(filepath.Join(w.RootDir, name), []byte(body), 0o644)
+	return true, nil
+}
+
 func (s *Service) Create(ctx context.Context, in CreateInput) (*Website, error) {
 	w := &Website{
 		Domain: strings.ToLower(strings.TrimSpace(in.Domain)), Type: in.Type,
@@ -113,12 +142,8 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (*Website, error) 
 		return nil, fmt.Errorf("%w: %s is the panel's own domain; use another (sub)domain for websites", ErrBadInput, w.Domain)
 	}
 	if w.Type == TypeStatic || w.Type == TypePHP {
-		root := in.RootDir
-		if root == "" && system.ValidDomain(w.Domain) {
-			root = filepath.Join(s.cfg.WebRoot, w.Domain)
-		}
 		var err error
-		if w.RootDir, err = s.webRootPath(root); err != nil {
+		if w.RootDir, err = s.siteRoot(w.Domain, in.RootDir); err != nil {
 			return nil, err
 		}
 	} else {
@@ -139,20 +164,9 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (*Website, error) 
 		return nil, ErrExists
 	}
 
-	createdDir := false
-	if w.RootDir != "" {
-		if _, err := os.Stat(w.RootDir); os.IsNotExist(err) {
-			if err := os.MkdirAll(w.RootDir, 0o755); err != nil {
-				return nil, fmt.Errorf("cannot create root directory: %w", err)
-			}
-			createdDir = true
-			name := "index.html"
-			body := fmt.Sprintf(placeholderHTML, w.Domain, w.Domain)
-			if w.Type == TypePHP {
-				name, body = "index.php", "<?php echo 'Hello from '.htmlspecialchars($_SERVER['HTTP_HOST']); ?>\n"
-			}
-			_ = os.WriteFile(filepath.Join(w.RootDir, name), []byte(body), 0o644)
-		}
+	createdDir, err := ensureRoot(w)
+	if err != nil {
+		return nil, err
 	}
 	if err := s.ng.Apply(ctx, w, true); err != nil {
 		if createdDir {
@@ -173,8 +187,17 @@ func (s *Service) Update(ctx context.Context, uuid string, in UpdateInput, actor
 		return nil, err
 	}
 	old := *w
-	if in.RootDir != nil && w.Type != TypeProxy {
-		if w.RootDir, err = s.webRootPath(*in.RootDir); err != nil {
+	if in.Type != nil {
+		w.Type = *in.Type
+	}
+	// A proxy keeps its old RootDir: the files stay on disk, so switching back
+	// (or deleting the site with its files) still finds them.
+	if w.Type != TypeProxy && (in.RootDir != nil || w.RootDir == "") {
+		root := ""
+		if in.RootDir != nil {
+			root = *in.RootDir
+		}
+		if w.RootDir, err = s.siteRoot(w.Domain, root); err != nil {
 			return nil, err
 		}
 	}
@@ -182,7 +205,13 @@ func (s *Service) Update(ctx context.Context, uuid string, in UpdateInput, actor
 		w.PHPVersion = *in.PHPVersion
 	}
 	if in.ProxyTarget != nil && w.Type == TypeProxy {
-		w.ProxyTarget = *in.ProxyTarget
+		w.ProxyTarget = strings.TrimSpace(*in.ProxyTarget)
+	}
+	if w.Type != TypePHP {
+		w.PHPVersion = ""
+	}
+	if w.Type != TypeProxy {
+		w.ProxyTarget = ""
 	}
 	if in.ForceHTTPS != nil {
 		if *in.ForceHTTPS && !w.SSLEnabled {
@@ -190,11 +219,27 @@ func (s *Service) Update(ctx context.Context, uuid string, in UpdateInput, actor
 		}
 		w.ForceHTTPS = *in.ForceHTTPS
 	}
+	if err := Validate(w); err != nil {
+		return nil, err
+	}
+	createdDir := false
+	if w.Type != old.Type || w.RootDir != old.RootDir {
+		if createdDir, err = ensureRoot(w); err != nil {
+			return nil, err
+		}
+	}
+	undoDir := func() {
+		if createdDir {
+			_ = os.RemoveAll(w.RootDir)
+		}
+	}
 	if err := s.ng.Apply(ctx, w, w.Status == StatusRunning); err != nil {
+		undoDir()
 		return nil, err
 	}
 	w.UpdatedBy = actor
 	if err := s.db.Save(w).Error; err != nil {
+		undoDir()
 		_ = s.ng.Apply(ctx, &old, old.Status == StatusRunning)
 		return nil, err
 	}
